@@ -4,7 +4,7 @@ Decision Twin is a multi-agent, explainable decision intelligence backend for le
 
 ## What This Repo Is
 
-This repository is the backend runtime for a scenario-aware decision engine, not a generic chatbot and not a frontend app. It is designed to sit behind a UI such as Lovable, accept either structured JSON or free-text hiring prompts, resolve candidate data from a live Firestore catalog, and return a fully inspectable decision payload.
+This repository is the backend runtime for a scenario-aware decision engine, not a generic chatbot and not a frontend app. It is designed to sit behind a UI such as Lovable, accept free-text natural language hiring prompts, resolve candidate data from a live Firestore catalog, and return a fully inspectable decision payload.
 
 The central idea is that a leadership hiring or placement decision should be modeled as a changing system state:
 
@@ -44,7 +44,28 @@ The repo is more than a single-prompt "AI endpoint."
 
 ## Architecture At A Glance
 
-The backend has two layers.
+The system is easiest to read as a set of connected layers rather than just a list of agents.
+
+Experience layer:
+
+1. Lovable or any other frontend sends free-text or structured requests to the API.
+2. Swagger and other REST clients can hit the same endpoints directly for testing.
+3. ADK Web gives a local developer view of the same multi-agent runtime.
+
+Google Cloud and deployment layer:
+
+1. The repo is packaged with the `Dockerfile` and `cloudbuild.yaml`.
+2. Cloud Build builds the container image.
+3. Artifact Registry stores the built image.
+4. Cloud Run hosts the deployed FastAPI service as `decision-twin-backend`.
+
+Application runtime layer:
+
+1. FastAPI + Uvicorn expose the REST API.
+2. The deployed ADK root agent is `decision_twin_orchestrator`.
+3. Python services handle intake normalization, deterministic scoring, sourcing logic, candidate catalog access, and persistence.
+
+Agent orchestration layer:
 
 Infrastructure wrappers:
 
@@ -62,7 +83,19 @@ Core decision intelligence:
 5. Candidate Evaluation Agent
 6. Decision Agent
 
-The important architectural split is:
+Model path:
+
+1. LLM-capable agents call LiteLLM.
+2. LiteLLM routes those calls through OpenRouter.
+3. OpenRouter serves the configured model used by the workflow.
+
+Data layer:
+
+1. Firestore DB stores the candidate catalog.
+2. Firestore DB stores decision runs.
+3. Firestore DB stores artifacts and trace events for audit and dashboard views.
+
+The important architectural split is still:
 
 - deterministic Python computes scorecards and sourcing strategy
 - LLM agents interpret those structured outputs and explain the decision
