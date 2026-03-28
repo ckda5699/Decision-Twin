@@ -1,0 +1,40 @@
+{
+  "catalog_file": "decision_twin/examples/benchmark/candidate_catalog_540.json",
+  "scenario_suite_file": "decision_twin/examples/benchmark/scenario_suite.json",
+  "request_files": [
+    {
+      "scenario_key": "01_emea_restructuring",
+      "request_file": "decision_twin/examples/benchmark/requests/01_emea_restructuring.json",
+      "candidate_count": 16
+    },
+    {
+      "scenario_key": "02_quality_recovery",
+      "request_file": "decision_twin/examples/benchmark/requests/02_quality_recovery.json",
+      "candidate_count": 16
+    },
+    {
+      "scenario_key": "03_ev_launch_ramp",
+      "request_file": "decision_twin/examples/benchmark/requests/03_ev_launch_ramp.json",
+      "candidate_count": 16
+    },
+    {
+      "scenario_key": "04_supplier_disruption",
+      "request_file": "decision_twin/examples/benchmark/requests/04_supplier_disruption.json",
+      "candidate_count": 16
+    },
+    {
+      "scenario_key": "05_sdv_acceleration",
+      "request_file": "decision_twin/examples/benchmark/requests/05_sdv_acceleration.json",
+      "candidate_count": 16
+    },
+    {
+      "scenario_key": "06_battery_jv_integration",
+      "request_file": "decision_twin/examples/benchmark/requests/06_battery_jv_integration.json",
+      "candidate_count": 16
+    }
+  ],
+  "notes": [
+    "The full catalog is for sourcing-strategy and data-volume testing.",
+    "The request files keep the candidate set under the live ADK workflow limit."
+  ]
+}

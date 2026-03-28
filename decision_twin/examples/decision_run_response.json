@@ -1,0 +1,453 @@
+{
+  "run_id": "7e5e2c7a-1c92-4dba-9574-4f96f3db3d92",
+  "status": "completed",
+  "scenario_analysis": {
+    "summary": "The scenario combines high execution urgency with meaningful continuity risk. BMW needs a leader who can accelerate restructuring across multiple plants without destabilizing operations or regional stakeholder confidence.",
+    "extracted_factors": [
+      "Delayed restructuring in two plants",
+      "Need for faster EMEA coordination",
+      "Continuity and labor sensitivity matter",
+      "Limited onboarding time increases execution pressure"
+    ],
+    "signals": {
+      "urgency": 0.87,
+      "transformation_pressure": 0.84,
+      "continuity_need": 0.72,
+      "operational_risk": 0.76,
+      "regional_complexity": 0.81,
+      "speed_priority": 0.83
+    }
+  },
+  "adapted_role": {
+    "adapted_role_summary": "A transformation-focused manufacturing leadership role balancing speed, operational continuity, and multi-country stakeholder execution.",
+    "adapted_priorities": [
+      "Drive restructuring execution faster",
+      "Protect plant stability and leadership trust",
+      "Coordinate consistently across EMEA plants"
+    ],
+    "competency_weights": [
+      {
+        "competency": "manufacturing transformation",
+        "weight": 0.31,
+        "rationale": "Execution pressure makes transformation delivery central."
+      },
+      {
+        "competency": "plant operations",
+        "weight": 0.25,
+        "rationale": "Operational continuity remains a hard constraint."
+      },
+      {
+        "competency": "stakeholder management",
+        "weight": 0.22,
+        "rationale": "Regional and labor-sensitive alignment is critical."
+      },
+      {
+        "competency": "regional complexity management",
+        "weight": 0.22,
+        "rationale": "The role must handle multi-plant coordination under pressure."
+      }
+    ],
+    "changes_summary": "The role shifts toward transformation execution and regional coordination while preserving operational continuity and stakeholder trust as non-negotiable constraints."
+  },
+  "sourcing_strategy": {
+    "recommended_strategy": "internal",
+    "recommendation_label": "Internal-first sourcing",
+    "summary": "Internal-first sourcing is recommended because it best balances speed, cost, risk, and pipeline strength for this continuity-sensitive restructuring scenario.",
+    "recommendation_rationale": "The scenario rewards fast mobilization and continuity. The internal bench is strong enough that an internal-first move is more defensible than opening a full external search.",
+    "recommended_next_step": "Run an internal-first shortlist and executive calibration immediately, with final sponsor interviews scheduled inside the next two weeks.",
+    "contingency_plan": "If the internal slate falls below the required bar or offer acceptance stalls, open a narrow external hedge search rather than restarting from scratch.",
+    "option_scorecards": [
+      {
+        "channel": "internal",
+        "speed_score": 85.0,
+        "cost_score": 82.0,
+        "risk_score": 87.0,
+        "pipeline_strength": 80.0,
+        "overall_score": 83.4,
+        "candidate_count": 1,
+        "avg_top_fit_score": 82.4,
+        "top_candidate_ids": [
+          "cand-001"
+        ],
+        "rationale": "Internal-first sourcing scores 85 on speed, 82 on cost efficiency, 87 on risk control, and 80 on pipeline strength.",
+        "watchouts": [
+          "Pipeline depth is thin for this source channel."
+        ]
+      },
+      {
+        "channel": "external",
+        "speed_score": 61.0,
+        "cost_score": 45.0,
+        "risk_score": 56.0,
+        "pipeline_strength": 66.0,
+        "overall_score": 58.8,
+        "candidate_count": 1,
+        "avg_top_fit_score": 76.9,
+        "top_candidate_ids": [
+          "cand-002"
+        ],
+        "rationale": "External-led sourcing scores 61 on speed, 45 on cost efficiency, 56 on risk control, and 66 on pipeline strength.",
+        "watchouts": [
+          "External onboarding may raise continuity and stakeholder transition risk."
+        ]
+      },
+      {
+        "channel": "blended",
+        "speed_score": 73.0,
+        "cost_score": 63.0,
+        "risk_score": 70.0,
+        "pipeline_strength": 74.0,
+        "overall_score": 70.5,
+        "candidate_count": 2,
+        "avg_top_fit_score": 79.65,
+        "top_candidate_ids": [
+          "cand-001",
+          "cand-002"
+        ],
+        "rationale": "Blended sourcing scores 73 on speed, 63 on cost efficiency, 70 on risk control, and 74 on pipeline strength.",
+        "watchouts": []
+      }
+    ],
+    "trigger_conditions": [
+      "High urgency increases the value of fast-start options.",
+      "Continuity and operational-risk pressure favor lower-transition-risk candidates.",
+      "Transformation pressure rewards deeper change-leadership coverage.",
+      "Current pipeline mix: 1 internal and 1 external profiles.",
+      "Business rule: prefer internal candidates when fit is close."
+    ]
+  },
+  "candidate_evaluations": [
+    {
+      "candidate_id": "cand-001",
+      "candidate_name": "Anna Keller",
+      "source": "internal",
+      "fit_score": 82.4,
+      "score_breakdown": {
+        "role_alignment": 84.1,
+        "leadership_relevance": 79.5,
+        "domain_relevance": 81.0,
+        "scenario_readiness": 83.2,
+        "execution_speed": 86.0,
+        "continuity_value": 92.0,
+        "evidence_quality": 78.0
+      },
+      "strengths": [
+        "Strong internal operating credibility across EMEA plants",
+        "Direct evidence of cross-plant performance coordination",
+        "Relevant stakeholder management strength in a continuity-sensitive context"
+      ],
+      "risks_or_gaps": [
+        "Less explicit digital transformation ownership than the more transformation-native profile",
+        "May need support on heavier program-office acceleration mechanics"
+      ],
+      "evidence_summary": "Her profile lines up strongly with plant operations, regional coordination, and continuity-sensitive execution, which matters in this restructuring scenario.",
+      "speed_vs_quality": {
+        "orientation": "balanced",
+        "speed_score": 86.0,
+        "quality_score": 81.5,
+        "summary": "Anna is relatively balanced: she brings fast mobilization through internal context while still maintaining strong fit quality."
+      },
+      "decision_note": "Strong shortlist anchor when continuity, internal trust, and near-term execution all matter."
+    }
+  ],
+  "ranking": [
+    {
+      "rank": 1,
+      "candidate_id": "cand-001",
+      "candidate_name": "Anna Keller",
+      "fit_score": 82.4,
+      "rationale": "Best overall balance of execution speed, continuity, and regional manufacturing credibility."
+    }
+  ],
+  "tradeoffs": [
+    {
+      "title": "Speed vs right-hire depth",
+      "summary": "The top recommendation wins because it combines quick mobilization with lower continuity risk, not because it is the most transformation-native profile on paper."
+    }
+  ],
+  "final_recommendation": "Recommend Anna Keller as the top choice for the current scenario because she offers the strongest balance of immediate execution readiness, regional continuity, and defensible operating credibility.",
+  "explanation_summary": "Decision Twin favors Anna Keller because this scenario rewards leaders who can accelerate restructuring without creating new operational instability.",
+  "shortlisted_candidate_ids": [
+    "cand-001"
+  ],
+  "trace_events": [
+    {
+      "stage": "scenario_analysis",
+      "event_type": "stage_output",
+      "timestamp": "2026-03-28T12:00:00Z",
+      "payload": {
+        "summary": "The scenario combines high execution urgency with meaningful continuity risk. BMW needs a leader who can accelerate restructuring across multiple plants without destabilizing operations or regional stakeholder confidence.",
+        "extracted_factors": [
+          "Delayed restructuring in two plants",
+          "Need for faster EMEA coordination",
+          "Continuity and labor sensitivity matter",
+          "Limited onboarding time increases execution pressure"
+        ],
+        "signals": {
+          "urgency": 0.87,
+          "transformation_pressure": 0.84,
+          "continuity_need": 0.72,
+          "operational_risk": 0.76,
+          "regional_complexity": 0.81,
+          "speed_priority": 0.83
+        },
+        "_stage_health": "healthy"
+      }
+    },
+    {
+      "stage": "jd_adaptation",
+      "event_type": "stage_output",
+      "timestamp": "2026-03-28T12:00:02Z",
+      "payload": {
+        "adapted_role_summary": "A transformation-focused manufacturing leadership role balancing speed, operational continuity, and multi-country stakeholder execution.",
+        "adapted_priorities": [
+          "Drive restructuring execution faster",
+          "Protect plant stability and leadership trust",
+          "Coordinate consistently across EMEA plants"
+        ],
+        "competency_weights": [
+          {
+            "competency": "manufacturing transformation",
+            "weight": 0.31,
+            "rationale": "Execution pressure makes transformation delivery central."
+          },
+          {
+            "competency": "plant operations",
+            "weight": 0.25,
+            "rationale": "Operational continuity remains a hard constraint."
+          },
+          {
+            "competency": "stakeholder management",
+            "weight": 0.22,
+            "rationale": "Regional and labor-sensitive alignment is critical."
+          },
+          {
+            "competency": "regional complexity management",
+            "weight": 0.22,
+            "rationale": "The role must handle multi-plant coordination under pressure."
+          }
+        ],
+        "changes_summary": "The role shifts toward transformation execution and regional coordination while preserving operational continuity and stakeholder trust as non-negotiable constraints.",
+        "_stage_health": "healthy"
+      }
+    },
+    {
+      "stage": "deterministic_scoring",
+      "event_type": "stage_output",
+      "timestamp": "2026-03-28T12:00:03Z",
+      "payload": {
+        "_stage_health": "healthy",
+        "_expected_candidate_count": 2,
+        "_actual_score_card_count": 2,
+        "score_cards": [
+          {
+            "candidate_id": "cand-001",
+            "candidate_name": "Anna Keller",
+            "source": "internal",
+            "fit_score": 82.4,
+            "score_breakdown": {
+              "role_alignment": 84.1,
+              "leadership_relevance": 79.5,
+              "domain_relevance": 81.0,
+              "scenario_readiness": 83.2,
+              "execution_speed": 86.0,
+              "continuity_value": 92.0,
+              "evidence_quality": 78.0
+            },
+            "speed_quality_balance": "balanced",
+            "evidence_signals": [
+              "internal context familiarity",
+              "regional exposure across 3 geographies",
+              "stakeholder management"
+            ]
+          },
+          {
+            "candidate_id": "cand-002",
+            "candidate_name": "Marc Dubois",
+            "source": "external",
+            "fit_score": 76.9,
+            "score_breakdown": {
+              "role_alignment": 78.0,
+              "leadership_relevance": 81.0,
+              "domain_relevance": 79.0,
+              "scenario_readiness": 74.0,
+              "execution_speed": 66.0,
+              "continuity_value": 58.0,
+              "evidence_quality": 80.0
+            },
+            "speed_quality_balance": "quality_leaning",
+            "evidence_signals": [
+              "transformation leadership",
+              "program governance",
+              "regional exposure across 3 geographies"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "stage": "sourcing_strategy",
+      "event_type": "stage_output",
+      "timestamp": "2026-03-28T12:00:04Z",
+      "payload": {
+        "recommended_strategy": "internal",
+        "recommendation_label": "Internal-first sourcing",
+        "summary": "Internal-first sourcing is recommended because it best balances speed, cost, risk, and pipeline strength for this continuity-sensitive restructuring scenario.",
+        "recommendation_rationale": "The scenario rewards fast mobilization and continuity. The internal bench is strong enough that an internal-first move is more defensible than opening a full external search.",
+        "recommended_next_step": "Run an internal-first shortlist and executive calibration immediately, with final sponsor interviews scheduled inside the next two weeks.",
+        "contingency_plan": "If the internal slate falls below the required bar or offer acceptance stalls, open a narrow external hedge search rather than restarting from scratch.",
+        "option_scorecards": [
+          {
+            "channel": "internal",
+            "speed_score": 85.0,
+            "cost_score": 82.0,
+            "risk_score": 87.0,
+            "pipeline_strength": 80.0,
+            "overall_score": 83.4,
+            "candidate_count": 1,
+            "avg_top_fit_score": 82.4,
+            "top_candidate_ids": [
+              "cand-001"
+            ],
+            "rationale": "Internal-first sourcing scores 85 on speed, 82 on cost efficiency, 87 on risk control, and 80 on pipeline strength.",
+            "watchouts": [
+              "Pipeline depth is thin for this source channel."
+            ]
+          },
+          {
+            "channel": "external",
+            "speed_score": 61.0,
+            "cost_score": 45.0,
+            "risk_score": 56.0,
+            "pipeline_strength": 66.0,
+            "overall_score": 58.8,
+            "candidate_count": 1,
+            "avg_top_fit_score": 76.9,
+            "top_candidate_ids": [
+              "cand-002"
+            ],
+            "rationale": "External-led sourcing scores 61 on speed, 45 on cost efficiency, 56 on risk control, and 66 on pipeline strength.",
+            "watchouts": [
+              "External onboarding may raise continuity and stakeholder transition risk."
+            ]
+          },
+          {
+            "channel": "blended",
+            "speed_score": 73.0,
+            "cost_score": 63.0,
+            "risk_score": 70.0,
+            "pipeline_strength": 74.0,
+            "overall_score": 70.5,
+            "candidate_count": 2,
+            "avg_top_fit_score": 79.65,
+            "top_candidate_ids": [
+              "cand-001",
+              "cand-002"
+            ],
+            "rationale": "Blended sourcing scores 73 on speed, 63 on cost efficiency, 70 on risk control, and 74 on pipeline strength.",
+            "watchouts": []
+          }
+        ],
+        "trigger_conditions": [
+          "High urgency increases the value of fast-start options.",
+          "Continuity and operational-risk pressure favor lower-transition-risk candidates.",
+          "Transformation pressure rewards deeper change-leadership coverage.",
+          "Current pipeline mix: 1 internal and 1 external profiles.",
+          "Business rule: prefer internal candidates when fit is close."
+        ],
+        "_stage_health": "healthy"
+      }
+    },
+    {
+      "stage": "candidate_evaluation",
+      "event_type": "stage_output",
+      "timestamp": "2026-03-28T12:00:05Z",
+      "payload": {
+        "narratives": [
+          {
+            "candidate_id": "cand-001",
+            "strengths": [
+              "Strong internal operating credibility across EMEA plants",
+              "Direct evidence of cross-plant performance coordination",
+              "Relevant stakeholder management strength in a continuity-sensitive context"
+            ],
+            "risks_or_gaps": [
+              "Less explicit digital transformation ownership than the more transformation-native profile",
+              "May need support on heavier program-office acceleration mechanics"
+            ],
+            "evidence_summary": "Her profile lines up strongly with plant operations, regional coordination, and continuity-sensitive execution, which matters in this restructuring scenario.",
+            "speed_vs_quality_tradeoff": "Anna is relatively balanced: she brings fast mobilization through internal context while still maintaining strong fit quality.",
+            "decision_note": "Strong shortlist anchor when continuity, internal trust, and near-term execution all matter."
+          },
+          {
+            "candidate_id": "cand-002",
+            "strengths": [
+              "High transformation depth",
+              "Strong external restructuring exposure"
+            ],
+            "risks_or_gaps": [
+              "Less internal continuity advantage",
+              "Higher onboarding risk"
+            ],
+            "evidence_summary": "Marc brings strong external transformation depth, but continuity fit is lower for this scenario.",
+            "speed_vs_quality_tradeoff": "Marc offers longer-horizon transformation depth but slower early mobilization.",
+            "decision_note": "Keep as the external hedge candidate if internal option weakens."
+          }
+        ],
+        "_expected_candidate_count": 2,
+        "_actual_narrative_count": 2,
+        "_observed_narrative_count": 2,
+        "_retry_count": 0,
+        "_rerun_triggered": false,
+        "_stage_health": "healthy"
+      }
+    },
+    {
+      "stage": "decision",
+      "event_type": "stage_output",
+      "timestamp": "2026-03-28T12:00:07Z",
+      "payload": {
+        "recommended_candidate_id": "cand-001",
+        "shortlist_candidate_ids": [
+          "cand-001",
+          "cand-002"
+        ],
+        "shortlist_summary": "Anna Keller leads the scenario-sensitive shortlist, with Marc Dubois as the external hedge option.",
+        "tradeoffs": [
+          {
+            "title": "Speed vs right-hire depth",
+            "summary": "The top recommendation wins because it combines quick mobilization with lower continuity risk, not because it is the most transformation-native profile on paper."
+          }
+        ],
+        "ranking_rationale": [
+          {
+            "candidate_id": "cand-001",
+            "rationale": "Best overall balance of execution speed, continuity, and regional manufacturing credibility."
+          },
+          {
+            "candidate_id": "cand-002",
+            "rationale": "Stronger outside transformation depth but lower continuity and onboarding speed."
+          }
+        ],
+        "final_recommendation": "Recommend Anna Keller as the top choice for the current scenario because she offers the strongest balance of immediate execution readiness, regional continuity, and defensible operating credibility.",
+        "explanation_summary": "Decision Twin favors Anna Keller because this scenario rewards leaders who can accelerate restructuring without creating new operational instability.",
+        "_stage_health": "healthy"
+      }
+    }
+  ],
+  "trace_metadata": {
+    "workflow_version": "decision_twin_mvp_v1",
+    "model": "openrouter/nvidia/nemotron-3-nano-30b-a3b:free",
+    "agent_order": [
+      "scenario_agent",
+      "jd_adaptation_agent",
+      "deterministic_scoring_agent",
+      "sourcing_strategy_agent",
+      "candidate_evaluation_agent",
+      "decision_agent"
+    ],
+    "run_started_at": "2026-03-28T12:00:00Z",
+    "run_completed_at": "2026-03-28T12:00:07Z",
+    "event_count": 6
+  }
+}

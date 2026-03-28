@@ -1,0 +1,573 @@
+{
+  "role": {
+    "role_id": "vp-supply-resilience",
+    "title": "VP Supply Resilience",
+    "level": "VP",
+    "department": "Supply Chain",
+    "location": "Spartanburg",
+    "base_role_summary": "Lead a supplier resilience response and operating-model reset while protecting output continuity and restoring cross-border coordination.",
+    "must_have_competencies": [
+      "supply chain transformation",
+      "operations",
+      "stakeholder management"
+    ],
+    "nice_to_have_competencies": [
+      "risk response",
+      "cross-border coordination"
+    ],
+    "base_competency_weights": {
+      "supply chain transformation": 0.32,
+      "operations": 0.24,
+      "stakeholder management": 0.24,
+      "risk response": 0.2
+    },
+    "success_outcomes": [
+      "restore supply continuity",
+      "reduce disruption risk",
+      "stabilize cross-functional decision cadence"
+    ]
+  },
+  "scenario": {
+    "scenario_id": "supplier-disruption",
+    "title": "Supplier Disruption Response",
+    "business_scenario": "A supplier disruption is creating delivery risk across North America. The business needs fast operational recovery, but also stronger program discipline and supplier-governance control.",
+    "business_unit": "Supply Chain",
+    "region": "North America",
+    "time_horizon": "3 months"
+  },
+  "constraints": {
+    "shortlist_size": 3,
+    "hiring_window_days": 40,
+    "target_start_days": 50,
+    "prioritize_internal_candidates": false,
+    "mandatory_competencies": [
+      "operations",
+      "stakeholder management"
+    ],
+    "require_regional_experience": [
+      "US",
+      "Mexico"
+    ]
+  },
+  "team_context": {
+    "team_summary": "Regional leaders have supplier depth but uneven transformation-program discipline.",
+    "leadership_gaps": [
+      "risk response",
+      "cross-border control tower leadership"
+    ],
+    "current_priorities": [
+      "output continuity",
+      "supplier recovery",
+      "faster escalations"
+    ],
+    "regions_covered": [
+      "US"
+    ],
+    "constraints": [
+      "cross-border complexity",
+      "high cost of delay"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "cand-0023",
+      "name": "Alelis Berkcroft",
+      "source": "internal",
+      "headline": "Transformation office leader for manufacturing scale-ups",
+      "title": "Head of Supply Chain Integration",
+      "years_experience": 19,
+      "domain_experience": [
+        "supply chain transformation",
+        "program governance"
+      ],
+      "leadership_experience": 14,
+      "regions_exposed": [
+        "Sweden",
+        "UK",
+        "Czech Republic"
+      ],
+      "notable_projects": [
+        "Stabilized multi-plant recovery program",
+        "Delivered quality containment and restart plan"
+      ],
+      "strengths": [
+        "transformation governance",
+        "labor-sensitive change leadership",
+        "stakeholder management"
+      ],
+      "concerns": [
+        "less visible digital transformation ownership"
+      ],
+      "profile_summary": "Internal leader with 19 years of experience across Sweden, UK, strong exposure to supply chain transformation, and a track record in stabilized multi-plant recovery program."
+    },
+    {
+      "id": "cand-0088",
+      "name": "Araya Eldhart",
+      "source": "external",
+      "headline": "Leadership operator with execution and stakeholder depth",
+      "title": "Global Program Director",
+      "years_experience": 26,
+      "domain_experience": [
+        "plant turnaround",
+        "battery operations"
+      ],
+      "leadership_experience": 17,
+      "regions_exposed": [
+        "US",
+        "Sweden",
+        "Japan"
+      ],
+      "notable_projects": [
+        "Scaled EV launch readiness office",
+        "Built transformation governance for turnaround"
+      ],
+      "strengths": [
+        "transformation governance",
+        "cross-functional leadership",
+        "quality discipline"
+      ],
+      "concerns": [
+        "narrower quality-system exposure"
+      ],
+      "profile_summary": "External leader with 26 years of experience across US, Sweden, strong exposure to plant turnaround, and a track record in scaled ev launch readiness office."
+    },
+    {
+      "id": "cand-0141",
+      "name": "Caara Halanen",
+      "source": "internal",
+      "headline": "Industrial program leader with restructuring exposure",
+      "title": "Director of Quality Transformation",
+      "years_experience": 17,
+      "domain_experience": [
+        "program governance",
+        "digital operations",
+        "plant turnaround"
+      ],
+      "leadership_experience": 8,
+      "regions_exposed": [
+        "South Korea",
+        "Italy",
+        "Hungary"
+      ],
+      "notable_projects": [
+        "Led digital operations rollout across plants",
+        "Built transformation governance for turnaround"
+      ],
+      "strengths": [
+        "stakeholder management",
+        "regional coordination",
+        "execution speed"
+      ],
+      "concerns": [
+        "less internal-context familiarity"
+      ],
+      "profile_summary": "Internal leader with 17 years of experience across South Korea, Italy, strong exposure to program governance, and a track record in led digital operations rollout across plants."
+    },
+    {
+      "id": "cand-0209",
+      "name": "Eleth Kessian",
+      "source": "external",
+      "headline": "Transformation office leader for manufacturing scale-ups",
+      "title": "VP Quality and Operations",
+      "years_experience": 27,
+      "domain_experience": [
+        "digital operations",
+        "industrial transformation"
+      ],
+      "leadership_experience": 18,
+      "regions_exposed": [
+        "Poland",
+        "UK",
+        "Austria"
+      ],
+      "notable_projects": [
+        "Implemented manufacturing operating rhythm",
+        "Scaled EV launch readiness office"
+      ],
+      "strengths": [
+        "transformation governance",
+        "quality discipline",
+        "labor-sensitive change leadership"
+      ],
+      "concerns": [
+        "limited direct battery-domain exposure"
+      ],
+      "profile_summary": "External leader with 27 years of experience across Poland, UK, strong exposure to digital operations, and a track record in implemented manufacturing operating rhythm."
+    },
+    {
+      "id": "cand-0249",
+      "name": "Faeth Marnian",
+      "source": "external",
+      "headline": "Industrial program leader with restructuring exposure",
+      "title": "Partner, Industrial Transformation",
+      "years_experience": 24,
+      "domain_experience": [
+        "supply chain transformation",
+        "industrial transformation",
+        "plant turnaround"
+      ],
+      "leadership_experience": 19,
+      "regions_exposed": [
+        "Mexico",
+        "Austria",
+        "Poland"
+      ],
+      "notable_projects": [
+        "Built transformation governance for turnaround",
+        "Stabilized multi-plant recovery program"
+      ],
+      "strengths": [
+        "operational credibility",
+        "regional coordination",
+        "quality discipline"
+      ],
+      "concerns": [
+        "limited direct battery-domain exposure"
+      ],
+      "profile_summary": "External leader with 24 years of experience across Mexico, Austria, strong exposure to supply chain transformation, and a track record in built transformation governance for turnaround."
+    },
+    {
+      "id": "cand-0312",
+      "name": "Ioor Pelllund",
+      "source": "internal",
+      "headline": "Plant operations leader with transformation delivery experience",
+      "title": "Director of Plant Performance",
+      "years_experience": 27,
+      "domain_experience": [
+        "battery operations",
+        "program governance",
+        "quality recovery"
+      ],
+      "leadership_experience": 21,
+      "regions_exposed": [
+        "US",
+        "South Korea",
+        "Czech Republic"
+      ],
+      "notable_projects": [
+        "Led digital operations rollout across plants",
+        "Built transformation governance for turnaround"
+      ],
+      "strengths": [
+        "regional coordination",
+        "labor-sensitive change leadership",
+        "execution speed"
+      ],
+      "concerns": [
+        "light APAC exposure"
+      ],
+      "profile_summary": "Internal leader with 27 years of experience across US, South Korea, strong exposure to battery operations, and a track record in led digital operations rollout across plants."
+    },
+    {
+      "id": "cand-0361",
+      "name": "Leara Solanen",
+      "source": "internal",
+      "headline": "Cross-regional manufacturing transformation leader",
+      "title": "Head of Manufacturing Excellence",
+      "years_experience": 13,
+      "domain_experience": [
+        "digital operations",
+        "battery operations"
+      ],
+      "leadership_experience": 6,
+      "regions_exposed": [
+        "Mexico",
+        "US",
+        "Austria"
+      ],
+      "notable_projects": [
+        "Ran supplier resilience war room",
+        "Built transformation governance for turnaround"
+      ],
+      "strengths": [
+        "labor-sensitive change leadership",
+        "stakeholder management",
+        "regional coordination"
+      ],
+      "concerns": [
+        "light APAC exposure"
+      ],
+      "profile_summary": "Internal leader with 13 years of experience across Mexico, US, strong exposure to digital operations, and a track record in ran supplier resilience war room."
+    },
+    {
+      "id": "cand-0426",
+      "name": "Noena Vossford",
+      "source": "external",
+      "headline": "Plant operations leader with transformation delivery experience",
+      "title": "SVP Transformation",
+      "years_experience": 22,
+      "domain_experience": [
+        "plant turnaround",
+        "quality recovery",
+        "digital operations"
+      ],
+      "leadership_experience": 16,
+      "regions_exposed": [
+        "Hungary",
+        "Italy",
+        "China"
+      ],
+      "notable_projects": [
+        "Built transformation governance for turnaround",
+        "Stabilized multi-plant recovery program"
+      ],
+      "strengths": [
+        "execution speed",
+        "quality discipline",
+        "stakeholder management"
+      ],
+      "concerns": [
+        "needs deeper HQ stakeholder calibration"
+      ],
+      "profile_summary": "External leader with 22 years of experience across Hungary, Italy, strong exposure to plant turnaround, and a track record in built transformation governance for turnaround."
+    },
+    {
+      "id": "cand-0052",
+      "name": "Amor Corlund",
+      "source": "internal",
+      "headline": "Leadership operator with execution and stakeholder depth",
+      "title": "Plant Turnaround Director",
+      "years_experience": 22,
+      "domain_experience": [
+        "quality recovery",
+        "supply chain transformation"
+      ],
+      "leadership_experience": 13,
+      "regions_exposed": [
+        "Germany",
+        "Spain",
+        "Hungary"
+      ],
+      "notable_projects": [
+        "Stabilized multi-plant recovery program",
+        "Led digital operations rollout across plants"
+      ],
+      "strengths": [
+        "operational credibility",
+        "labor-sensitive change leadership",
+        "transformation governance"
+      ],
+      "concerns": [
+        "narrower quality-system exposure"
+      ],
+      "profile_summary": "Internal leader with 22 years of experience across Germany, Spain, strong exposure to quality recovery, and a track record in stabilized multi-plant recovery program."
+    },
+    {
+      "id": "cand-0105",
+      "name": "Asira Fenen",
+      "source": "internal",
+      "headline": "Industrial program leader with restructuring exposure",
+      "title": "Director of Quality Transformation",
+      "years_experience": 14,
+      "domain_experience": [
+        "industrial transformation",
+        "supply chain transformation",
+        "digital operations"
+      ],
+      "leadership_experience": 5,
+      "regions_exposed": [
+        "Mexico",
+        "Hungary",
+        "Austria"
+      ],
+      "notable_projects": [
+        "Led regional restructuring office",
+        "Implemented manufacturing operating rhythm"
+      ],
+      "strengths": [
+        "cross-functional leadership",
+        "stakeholder management",
+        "execution speed"
+      ],
+      "concerns": [],
+      "profile_summary": "Internal leader with 14 years of experience across Mexico, Hungary, strong exposure to industrial transformation, and a track record in led regional restructuring office."
+    },
+    {
+      "id": "cand-0162",
+      "name": "Daden Ivberg",
+      "source": "internal",
+      "headline": "Plant operations leader with transformation delivery experience",
+      "title": "Director of Plant Performance",
+      "years_experience": 23,
+      "domain_experience": [
+        "quality recovery",
+        "industrial transformation",
+        "supply chain transformation"
+      ],
+      "leadership_experience": 18,
+      "regions_exposed": [
+        "Hungary",
+        "Czech Republic",
+        "France"
+      ],
+      "notable_projects": [
+        "Delivered quality containment and restart plan",
+        "Stabilized multi-plant recovery program"
+      ],
+      "strengths": [
+        "execution speed",
+        "stakeholder management",
+        "regional coordination"
+      ],
+      "concerns": [
+        "limited direct battery-domain exposure"
+      ],
+      "profile_summary": "Internal leader with 23 years of experience across Hungary, Czech Republic, strong exposure to quality recovery, and a track record in delivered quality containment and restart plan."
+    },
+    {
+      "id": "cand-0231",
+      "name": "Emina Lorkas",
+      "source": "internal",
+      "headline": "Industrial program leader with restructuring exposure",
+      "title": "Director of Quality Transformation",
+      "years_experience": 22,
+      "domain_experience": [
+        "battery operations",
+        "program governance",
+        "automotive manufacturing"
+      ],
+      "leadership_experience": 14,
+      "regions_exposed": [
+        "Sweden",
+        "US",
+        "China"
+      ],
+      "notable_projects": [
+        "Ran supplier resilience war room",
+        "Stabilized multi-plant recovery program"
+      ],
+      "strengths": [
+        "regional coordination",
+        "stakeholder management",
+        "cross-functional leadership"
+      ],
+      "concerns": [],
+      "profile_summary": "Internal leader with 22 years of experience across Sweden, US, strong exposure to battery operations, and a track record in ran supplier resilience war room."
+    },
+    {
+      "id": "cand-0293",
+      "name": "Haette Orvmere",
+      "source": "internal",
+      "headline": "Transformation office leader for manufacturing scale-ups",
+      "title": "Head of Supply Chain Integration",
+      "years_experience": 20,
+      "domain_experience": [
+        "supply chain transformation",
+        "digital operations"
+      ],
+      "leadership_experience": 10,
+      "regions_exposed": [
+        "France",
+        "Germany",
+        "India"
+      ],
+      "notable_projects": [
+        "Ran supplier resilience war room",
+        "Stabilized multi-plant recovery program"
+      ],
+      "strengths": [
+        "execution speed",
+        "regional coordination",
+        "stakeholder management"
+      ],
+      "concerns": [
+        "less visible digital transformation ownership"
+      ],
+      "profile_summary": "Internal leader with 20 years of experience across France, Germany, strong exposure to supply chain transformation, and a track record in ran supplier resilience war room."
+    },
+    {
+      "id": "cand-0338",
+      "name": "Jaeris Quenrov",
+      "source": "external",
+      "headline": "Operations and quality turnaround executive",
+      "title": "Managing Director Manufacturing",
+      "years_experience": 20,
+      "domain_experience": [
+        "plant turnaround",
+        "battery operations"
+      ],
+      "leadership_experience": 13,
+      "regions_exposed": [
+        "Hungary",
+        "Austria",
+        "UK"
+      ],
+      "notable_projects": [
+        "Ran supplier resilience war room",
+        "Scaled EV launch readiness office"
+      ],
+      "strengths": [
+        "quality discipline",
+        "execution speed",
+        "stakeholder management"
+      ],
+      "concerns": [
+        "limited direct battery-domain exposure"
+      ],
+      "profile_summary": "External leader with 20 years of experience across Hungary, Austria, strong exposure to plant turnaround, and a track record in ran supplier resilience war room."
+    },
+    {
+      "id": "cand-0406",
+      "name": "Naena Ulmford",
+      "source": "external",
+      "headline": "Leadership operator with execution and stakeholder depth",
+      "title": "Global Program Director",
+      "years_experience": 17,
+      "domain_experience": [
+        "quality recovery",
+        "plant turnaround"
+      ],
+      "leadership_experience": 12,
+      "regions_exposed": [
+        "Italy",
+        "Austria",
+        "Germany"
+      ],
+      "notable_projects": [
+        "Ran supplier resilience war room",
+        "Built transformation governance for turnaround"
+      ],
+      "strengths": [
+        "regional coordination",
+        "stakeholder management",
+        "labor-sensitive change leadership"
+      ],
+      "concerns": [
+        "narrower quality-system exposure"
+      ],
+      "profile_summary": "External leader with 17 years of experience across Italy, Austria, strong exposure to quality recovery, and a track record in ran supplier resilience war room."
+    },
+    {
+      "id": "cand-0471",
+      "name": "Raina Xavkas",
+      "source": "internal",
+      "headline": "Industrial program leader with restructuring exposure",
+      "title": "Director of Quality Transformation",
+      "years_experience": 23,
+      "domain_experience": [
+        "battery operations",
+        "program governance",
+        "plant turnaround"
+      ],
+      "leadership_experience": 14,
+      "regions_exposed": [
+        "Sweden",
+        "US",
+        "India"
+      ],
+      "notable_projects": [
+        "Built transformation governance for turnaround",
+        "Ran supplier resilience war room"
+      ],
+      "strengths": [
+        "stakeholder management",
+        "labor-sensitive change leadership",
+        "execution speed"
+      ],
+      "concerns": [
+        "needs deeper HQ stakeholder calibration"
+      ],
+      "profile_summary": "Internal leader with 23 years of experience across Sweden, US, strong exposure to battery operations, and a track record in built transformation governance for turnaround."
+    }
+  ]
+}

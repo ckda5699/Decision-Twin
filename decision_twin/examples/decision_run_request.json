@@ -1,0 +1,141 @@
+{
+  "role": {
+    "role_id": "vp-manufacturing-transformation-emea",
+    "title": "VP Manufacturing Transformation",
+    "level": "VP",
+    "department": "Manufacturing",
+    "location": "Munich",
+    "base_role_summary": "Lead a manufacturing transformation program across multiple European plants while protecting operational continuity and leadership credibility with regional stakeholders.",
+    "must_have_competencies": [
+      "manufacturing transformation",
+      "plant operations",
+      "cross-functional leadership",
+      "stakeholder management"
+    ],
+    "nice_to_have_competencies": [
+      "regional complexity management",
+      "digital transformation",
+      "change leadership"
+    ],
+    "base_competency_weights": {
+      "manufacturing transformation": 0.3,
+      "plant operations": 0.25,
+      "cross-functional leadership": 0.2,
+      "stakeholder management": 0.15,
+      "regional complexity management": 0.1
+    },
+    "success_outcomes": [
+      "stabilize execution across plants",
+      "accelerate transformation without leadership disruption",
+      "maintain credibility with regional and HQ stakeholders"
+    ]
+  },
+  "scenario": {
+    "scenario_id": "emea-restructuring-q3",
+    "title": "EMEA Plant Restructuring Push",
+    "business_scenario": "BMW needs to accelerate an EMEA manufacturing restructuring program after delays in two plants. Leadership wants faster execution, but there is also concern about continuity risk, labor sensitivity, and regional coordination complexity.",
+    "business_unit": "Manufacturing",
+    "region": "EMEA",
+    "time_horizon": "6 months"
+  },
+  "constraints": {
+    "shortlist_size": 3,
+    "hiring_window_days": 45,
+    "target_start_days": 60,
+    "prioritize_internal_candidates": true,
+    "mandatory_competencies": [
+      "plant operations",
+      "stakeholder management"
+    ],
+    "require_regional_experience": [
+      "Germany",
+      "Poland"
+    ]
+  },
+  "team_context": {
+    "team_summary": "Current regional leadership team is strong in operations but weak in transformation governance and cross-plant alignment.",
+    "leadership_gaps": [
+      "transformation governance",
+      "regional alignment"
+    ],
+    "current_priorities": [
+      "execution speed",
+      "operational stability",
+      "labor-sensitive change management"
+    ],
+    "regions_covered": [
+      "Germany",
+      "Hungary",
+      "UK"
+    ],
+    "constraints": [
+      "politically sensitive restructuring",
+      "limited onboarding time"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "cand-001",
+      "name": "Anna Keller",
+      "source": "internal",
+      "headline": "Plant operations leader with restructuring experience",
+      "title": "Director of Plant Performance",
+      "years_experience": 16,
+      "domain_experience": [
+        "automotive manufacturing",
+        "plant turnaround"
+      ],
+      "leadership_experience": 9,
+      "regions_exposed": [
+        "Germany",
+        "Poland",
+        "Hungary"
+      ],
+      "notable_projects": [
+        "Led two-plant performance recovery program",
+        "Built regional operating rhythm for manufacturing excellence"
+      ],
+      "strengths": [
+        "operational credibility",
+        "cross-plant coordination",
+        "stakeholder management"
+      ],
+      "concerns": [
+        "less visible digital transformation ownership"
+      ],
+      "profile_summary": "Internal leader with deep plant operations credibility, experience in regional restructuring, and strong relationships across EMEA manufacturing stakeholders."
+    },
+    {
+      "id": "cand-002",
+      "name": "Marc Dubois",
+      "source": "external",
+      "headline": "Transformation executive from industrial sector",
+      "title": "SVP Transformation",
+      "years_experience": 20,
+      "domain_experience": [
+        "industrial transformation",
+        "supply chain"
+      ],
+      "leadership_experience": 12,
+      "regions_exposed": [
+        "France",
+        "Germany",
+        "Spain"
+      ],
+      "notable_projects": [
+        "Led multi-country restructuring office",
+        "Delivered rapid cost-out and operating model redesign"
+      ],
+      "strengths": [
+        "transformation leadership",
+        "speed of execution",
+        "program governance"
+      ],
+      "concerns": [
+        "less BMW-specific context",
+        "lower plant-floor credibility risk during onboarding"
+      ],
+      "profile_summary": "External transformation leader with strong execution tempo and program office discipline, but less direct internal continuity advantage."
+    }
+  ]
+}
