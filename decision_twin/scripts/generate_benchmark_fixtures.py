@@ -447,7 +447,7 @@ def build_scenarios() -> list[dict[str, object]]:
     ]
 
 
-def build_request(scenario_spec: dict[str, object], catalog_map: dict[str, dict[str, object]]) -> dict[str, object]:
+def build_request(scenario_spec: dict[str, object]) -> dict[str, object]:
     candidate_ids = scenario_spec["candidate_ids"]
     assert isinstance(candidate_ids, dict)
     selected_ids = list(candidate_ids["internal"])[:8] + list(candidate_ids["external"])[:8]
@@ -456,7 +456,7 @@ def build_request(scenario_spec: dict[str, object], catalog_map: dict[str, dict[
         "scenario": scenario_spec["scenario"],
         "constraints": scenario_spec["constraints"],
         "team_context": scenario_spec["team_context"],
-        "candidates": [catalog_map[candidate_id] for candidate_id in selected_ids],
+        "candidate_ids": selected_ids,
     }
 
 
@@ -471,7 +471,6 @@ def main() -> None:
     REQUESTS_DIR.mkdir(parents=True, exist_ok=True)
 
     catalog = build_catalog()
-    catalog_map = {item["id"]: item for item in catalog}
     scenarios = build_scenarios()
     requests_manifest: list[dict[str, object]] = []
 
@@ -479,14 +478,14 @@ def main() -> None:
     write_json(BENCHMARK_DIR / "scenario_suite.json", scenarios)
 
     for scenario in scenarios:
-        request_payload = build_request(scenario, catalog_map)
+        request_payload = build_request(scenario)
         request_path = REQUESTS_DIR / f"{scenario['key']}.json"
         write_json(request_path, request_payload)
         requests_manifest.append(
             {
                 "scenario_key": scenario["key"],
                 "request_file": str(request_path.relative_to(ROOT)).replace("\\", "/"),
-                "candidate_count": len(request_payload["candidates"]),
+                "candidate_count": len(request_payload["candidate_ids"]),
             }
         )
 
@@ -497,8 +496,9 @@ def main() -> None:
             "scenario_suite_file": "decision_twin/examples/benchmark/scenario_suite.json",
             "request_files": requests_manifest,
             "notes": [
-                "The full catalog is for sourcing-strategy and data-volume testing.",
-                "The request files keep the candidate set under the live ADK workflow limit.",
+                "The full catalog is the source of truth for candidate data.",
+                "The request files reference candidate_ids so the backend hydrates live catalog records at runtime.",
+                "The candidate set stays under the live ADK workflow limit.",
             ],
         },
     )

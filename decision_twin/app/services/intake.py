@@ -10,6 +10,7 @@ from decision_twin.app.agents.instructions import (
     STATE_CANDIDATES,
     STATE_CONSTRAINTS,
     STATE_INTAKE_DRAFT,
+    STATE_INTAKE_DEFAULTS_APPLIED,
     STATE_INTAKE_MISSING_FIELDS,
     STATE_INTAKE_READY,
     STATE_ROLE,
@@ -657,6 +658,7 @@ class DecisionIntakeService:
 
         if missing_information:
             state[STATE_INTAKE_DRAFT] = draft
+            state[STATE_INTAKE_DEFAULTS_APPLIED] = defaults_applied
             state[STATE_INTAKE_MISSING_FIELDS] = missing_information
             state[STATE_INTAKE_READY] = False
             return {
@@ -739,6 +741,7 @@ class DecisionIntakeService:
             )
         except ValidationError:
             state[STATE_INTAKE_DRAFT] = draft
+            state[STATE_INTAKE_DEFAULTS_APPLIED] = defaults_applied
             state[STATE_INTAKE_MISSING_FIELDS] = [
                 "The draft still needs one or two fields cleaned up before it can run."
             ]
@@ -751,6 +754,7 @@ class DecisionIntakeService:
             }
         payload = request.model_dump(mode="json")
         state[STATE_INTAKE_DRAFT] = draft
+        state[STATE_INTAKE_DEFAULTS_APPLIED] = defaults_applied
         state[STATE_RUN_REQUEST] = payload
         state[STATE_ROLE] = payload["role"]
         state[STATE_SCENARIO] = payload["scenario"]

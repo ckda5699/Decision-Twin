@@ -5,7 +5,11 @@ from datetime import datetime, timezone
 from fastapi.testclient import TestClient
 
 from decision_twin.app.core.config import get_settings
-from decision_twin.app.core.dependencies import get_decision_service
+from decision_twin.app.core.dependencies import (
+    get_candidate_catalog_service,
+    get_decision_service,
+    get_natural_language_decision_service,
+)
 from decision_twin.app.main import app
 from decision_twin.app.schemas.decision import (
     AdaptedCompetencyWeight,
@@ -15,6 +19,7 @@ from decision_twin.app.schemas.decision import (
     CandidateScoreBreakdown,
     CandidateSource,
     DecisionBriefingResponse,
+    NaturalLanguageDecisionResponse,
     DecisionRunRequest,
     DecisionRunResponse,
     RankedCandidate,
@@ -29,6 +34,10 @@ from decision_twin.app.schemas.decision import (
     TraceEvent,
     TraceMetadata,
     WorkflowExecutionResult,
+)
+from decision_twin.app.services.candidate_catalog import (
+    CandidateCatalogService,
+    InMemoryCandidateCatalogRepository,
 )
 from decision_twin.app.services.decision_service import DecisionService, DecisionWorkflowRunner
 from decision_twin.app.services.persistence import InMemoryDecisionRepository
@@ -161,6 +170,26 @@ class FakeWorkflowRunner(DecisionWorkflowRunner):
         return WorkflowExecutionResult(response=response, trace_events=response.trace_events)
 
 
+class FakeNaturalLanguageDecisionService:
+    async def preview_from_message(
+        self, _request
+    ) -> NaturalLanguageDecisionResponse:
+        preview = DecisionRunRequest.model_validate(_sample_payload())
+        return NaturalLanguageDecisionResponse(
+            ready_to_run=True,
+            assistant_message="I have enough context and built a runnable request preview.",
+            missing_information=[],
+            defaults_applied=[],
+            request_preview=preview,
+            result=None,
+        )
+
+    async def run_from_message(self, _request) -> DecisionRunResponse:
+        preview = DecisionRunRequest.model_validate(_sample_payload())
+        result = await FakeWorkflowRunner().execute(run_id="nl-run-001", request=preview)
+        return result.response
+
+
 def _sample_payload() -> dict:
     return {
         "role": {
@@ -194,10 +223,14 @@ def _sample_payload() -> dict:
 
 def test_decision_run_endpoint_uses_workflow_and_persists_result() -> None:
     settings = get_settings()
+    candidate_catalog_service = CandidateCatalogService(
+        InMemoryCandidateCatalogRepository(seed_candidates=[])
+    )
     service = DecisionService(
         settings=settings,
         repository=InMemoryDecisionRepository(),
         workflow_runner=FakeWorkflowRunner(),
+        candidate_catalog_service=candidate_catalog_service,
     )
     app.dependency_overrides[get_decision_service] = lambda: service
     client = TestClient(app)
@@ -215,8 +248,15 @@ def test_decision_run_endpoint_uses_workflow_and_persists_result() -> None:
     assert get_response.status_code == 200
     stored = get_response.json()
     assert stored["run"]["status"] == "completed"
+    assert stored["run"]["persistence_backend"] == "memory"
     assert stored["output_payload"]["final_recommendation"] == "Recommend the internal candidate."
     assert stored["output_payload"]["sourcing_strategy"]["recommendation_label"] == "Internal-first sourcing"
+
+    list_response = client.get("/api/v1/decision/runs")
+    assert list_response.status_code == 200
+    listing = list_response.json()
+    assert listing["runs"][0]["run_id"] == run_id
+    assert listing["runs"][0]["persistence_backend"] == "memory"
 
     briefing_response = client.get(f"/api/v1/decision/run/{run_id}/briefing")
     assert briefing_response.status_code == 200
@@ -227,5 +267,101 @@ def test_decision_run_endpoint_uses_workflow_and_persists_result() -> None:
     assert trace_response.status_code == 200
     trace = DashboardTraceResponse.model_validate(trace_response.json())
     assert any(stage.stage == "sourcing_strategy" for stage in trace.stage_summaries)
+
+    app.dependency_overrides.clear()
+
+
+def test_candidate_catalog_endpoints_and_catalog_backed_run() -> None:
+    settings = get_settings()
+    seeded_candidate = DecisionRunRequest.model_validate(_sample_payload()).candidates[0]
+    candidate_catalog_service = CandidateCatalogService(
+        InMemoryCandidateCatalogRepository(seed_candidates=[seeded_candidate])
+    )
+    service = DecisionService(
+        settings=settings,
+        repository=InMemoryDecisionRepository(),
+        workflow_runner=FakeWorkflowRunner(),
+        candidate_catalog_service=candidate_catalog_service,
+    )
+    app.dependency_overrides[get_decision_service] = lambda: service
+    app.dependency_overrides[get_candidate_catalog_service] = lambda: candidate_catalog_service
+    client = TestClient(app)
+
+    list_response = client.get("/api/v1/candidates")
+    assert list_response.status_code == 200
+    listing = list_response.json()
+    assert listing["returned_count"] == 1
+    assert listing["candidates"][0]["id"] == "cand-001"
+
+    get_response = client.get("/api/v1/candidates/cand-001")
+    assert get_response.status_code == 200
+    assert get_response.json()["name"] == "Anna Keller"
+
+    catalog_run_response = client.post(
+        "/api/v1/decision/run",
+        json={
+            "role": _sample_payload()["role"],
+            "scenario": _sample_payload()["scenario"],
+            "candidate_ids": ["cand-001"],
+        },
+    )
+    assert catalog_run_response.status_code == 200
+    body = catalog_run_response.json()
+    assert body["ranking"][0]["candidate_id"] == "cand-001"
+
+    stored = client.get(f"/api/v1/decision/run/{body['run_id']}").json()
+    assert stored["input_payload"]["candidate_ids"] == ["cand-001"]
+    assert stored["input_payload"]["candidates"][0]["name"] == "Anna Keller"
+
+    app.dependency_overrides.clear()
+
+
+def test_natural_language_preview_endpoint_returns_preview() -> None:
+    app.dependency_overrides[get_natural_language_decision_service] = (
+        lambda: FakeNaturalLanguageDecisionService()
+    )
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/v1/decision/preview-natural-language",
+        json={
+            "message": (
+                "We need a VP Manufacturing leader for an urgent restructuring move, "
+                "starting with Anna Keller."
+            ),
+            "run_if_ready": True,
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ready_to_run"] is True
+    assert body["request_preview"]["role"]["title"] == "VP Manufacturing"
+    assert body["result"] is None
+
+    app.dependency_overrides.clear()
+
+
+def test_natural_language_run_endpoint_returns_full_decision_response() -> None:
+    app.dependency_overrides[get_natural_language_decision_service] = (
+        lambda: FakeNaturalLanguageDecisionService()
+    )
+    client = TestClient(app)
+
+    response = client.post(
+        "/api/v1/decision/run-natural-language",
+        json={
+            "message": (
+                "We need a VP Manufacturing leader for an urgent restructuring move, "
+                "starting with Anna Keller."
+            ),
+            "run_if_ready": True,
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["run_id"] == "nl-run-001"
+    assert body["ranking"][0]["candidate_id"] == "cand-001"
 
     app.dependency_overrides.clear()

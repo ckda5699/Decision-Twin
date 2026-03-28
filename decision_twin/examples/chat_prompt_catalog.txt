@@ -1,0 +1,38 @@
+We need a VP Manufacturing Transformation for EMEA, based in Munich, to lead a manufacturing transformation program across multiple European plants while protecting operational continuity and leadership credibility with regional stakeholders.
+
+The business situation is an EMEA plant restructuring push. BMW needs to accelerate restructuring across delayed plants. Speed matters, but continuity, labor sensitivity, and regional coordination complexity are also high. The expected time horizon is six months.
+
+For this decision, use these constraints:
+- shortlist 4 candidates
+- hiring window 45 days
+- target start within 60 days
+- prioritize internal candidates if the fit is close
+- mandatory competencies are plant operations and stakeholder management
+- require regional experience relevant to Germany and Poland
+
+Current team context:
+- operations depth is solid, but transformation governance and cross-plant alignment are inconsistent
+- leadership gaps are transformation governance and regional alignment
+- current priorities are execution speed, operational stability, and labor-sensitive change management
+- currently covered regions are Germany, Hungary, and the UK
+- constraints include politically sensitive restructuring and limited onboarding time
+
+Evaluate these four candidates:
+
+1. Amara Coranen, internal, Head of Supply Chain Integration. She has 25 years of experience, 18 years of leadership experience, exposure to digital operations and quality recovery, and has worked across Mexico, Austria, and the UK. Her strengths include transformation governance, regional coordination, and execution speed. Notable work includes delivering a quality containment and restart plan and leading a regional restructuring office.
+
+2. Ameon Corvik, internal, Director of Plant Performance. He has 12 years of experience, 5 years of leadership experience, exposure to quality recovery, battery operations, and program governance, and has worked across Japan, Mexico, and Hungary. His strengths include transformation governance, cross-functional leadership, and operational credibility. Notable work includes leading a digital operations rollout across plants and stabilizing a multi-plant recovery program.
+
+3. Amiel Corport, external, Managing Director Manufacturing. He has 28 years of experience, 19 years of leadership experience, exposure to digital operations and program governance, and has worked across the US, Sweden, and Germany. His strengths include regional coordination, operational credibility, and cross-functional leadership. Notable work includes delivering a quality containment and restart plan and leading a regional restructuring office.
+
+4. Areris Eldrov, external, Managing Director Manufacturing. He has 21 years of experience, 15 years of leadership experience, exposure to supply chain transformation and plant turnaround, and has worked across Hungary, the UK, and Italy. His strengths include transformation governance, regional coordination, and labor-sensitive change leadership. Notable work includes scaling an EV launch readiness office and delivering a quality containment and restart plan.
+
+Please run the Decision Twin workflow and return:
+- scenario analysis
+- adapted role
+- sourcing strategy
+- candidate evaluations
+- ranking
+- trade-offs
+- final recommendation
+- explanation summary

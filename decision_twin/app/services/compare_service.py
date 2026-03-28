@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
+from decision_twin.app.services.candidate_catalog import CandidateCatalogService
 from decision_twin.app.services.decision_service import DecisionService
 from decision_twin.app.schemas.decision import (
     DecisionCompareRequest,
@@ -14,22 +15,29 @@ from decision_twin.app.schemas.decision import (
 class ComparisonService:
     """Scaffolded multi-scenario comparison service."""
 
-    def __init__(self, decision_service: DecisionService) -> None:
+    def __init__(
+        self,
+        decision_service: DecisionService,
+        candidate_catalog_service: CandidateCatalogService,
+    ) -> None:
         self._decision_service = decision_service
+        self._candidate_catalog_service = candidate_catalog_service
 
     async def compare(self, request: DecisionCompareRequest) -> DecisionCompareResponse:
+        hydrated_request = await self._candidate_catalog_service.hydrate_compare_request(request)
         comparisons: list[ScenarioComparisonItem] = []
 
-        for scenario in request.scenarios:
+        for scenario in hydrated_request.scenarios:
             run_id = str(uuid4())
             result = await self._decision_service.run_decision(
                 run_id=run_id,
                 request=DecisionRunRequest(
-                    role=request.role,
+                    role=hydrated_request.role,
                     scenario=scenario,
-                    candidates=request.candidates,
-                    constraints=request.constraints,
-                    team_context=request.team_context,
+                    candidates=hydrated_request.candidates,
+                    candidate_ids=[],
+                    constraints=hydrated_request.constraints,
+                    team_context=hydrated_request.team_context,
                 ),
             )
             top_rank = result.ranking[0]

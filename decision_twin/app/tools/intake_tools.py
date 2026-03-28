@@ -7,6 +7,7 @@ from google.adk.tools import ToolContext
 
 from decision_twin.app.agents.instructions import (
     STATE_INTAKE_DRAFT,
+    STATE_INTAKE_DEFAULTS_APPLIED,
     STATE_INTAKE_MISSING_FIELDS,
     STATE_INTAKE_READY,
 )
@@ -21,6 +22,9 @@ def get_current_request_draft(tool_context: ToolContext) -> dict[str, Any]:
     return {
         "draft": _INTAKE_SERVICE.get_draft(tool_context.state),
         "ready_to_run": bool(tool_context.state.get(STATE_INTAKE_READY, False)),
+        "defaults_applied": list(
+            tool_context.state.get(STATE_INTAKE_DEFAULTS_APPLIED, [])
+        ),
         "missing_information": list(tool_context.state.get(STATE_INTAKE_MISSING_FIELDS, [])),
     }
 
@@ -60,6 +64,9 @@ def apply_request_patch(
         "section": section,
         "draft": draft,
         "ready_to_run": bool(tool_context.state.get(STATE_INTAKE_READY, False)),
+        "defaults_applied": list(
+            tool_context.state.get(STATE_INTAKE_DEFAULTS_APPLIED, [])
+        ),
         "missing_information": list(tool_context.state.get(STATE_INTAKE_MISSING_FIELDS, [])),
     }
 

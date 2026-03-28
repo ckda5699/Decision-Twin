@@ -13,6 +13,7 @@ from decision_twin.app.agents.instructions import (
     STATE_CANDIDATES,
     STATE_CONSTRAINTS,
     STATE_INTAKE_DRAFT,
+    STATE_INTAKE_DEFAULTS_APPLIED,
     STATE_INTAKE_MISSING_FIELDS,
     STATE_INTAKE_READY,
     STATE_ROLE,
@@ -65,6 +66,7 @@ class DecisionTwinInputGatewayAgent(BaseAgent):
                     STATE_CONSTRAINTS: payload["constraints"] or {},
                     STATE_TEAM_CONTEXT: payload["team_context"] or {},
                     STATE_INTAKE_DRAFT: payload,
+                    STATE_INTAKE_DEFAULTS_APPLIED: [],
                     STATE_INTAKE_READY: True,
                     STATE_INTAKE_MISSING_FIELDS: [],
                 }

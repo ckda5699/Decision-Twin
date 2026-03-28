@@ -34,7 +34,8 @@
     }
   ],
   "notes": [
-    "The full catalog is for sourcing-strategy and data-volume testing.",
-    "The request files keep the candidate set under the live ADK workflow limit."
+    "The full catalog is the source of truth for candidate data.",
+    "The request files reference candidate_ids so the backend hydrates live catalog records at runtime.",
+    "The candidate set stays under the live ADK workflow limit."
   ]
 }

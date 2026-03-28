@@ -137,9 +137,17 @@ celerybeat.pid
 # Environments
 .env
 .envrc
+.env.local
+.env.*.local
 .venv
 .adk/
 **/.adk/
+deploy/cloudrun.env.yaml
+service-account*.json
+gcp-service-account*.json
+firebase-admin*.json
+tmp_session_trace.json
+decision_twin/examples/live_runs/
 env/
 venv/
 ENV/

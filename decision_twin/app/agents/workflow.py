@@ -218,3 +218,40 @@ class DecisionTwinWorkflowFactory:
                 self.build_analysis_team(),
             ],
         )
+
+    def build_intake_workflow(self) -> SequentialAgent:
+        model = build_openrouter_model(self._settings)
+        intake_generation_config = types.GenerateContentConfig(
+            temperature=0.1,
+        )
+
+        intake_agent = LlmAgent(
+            name="intake_agent",
+            description=(
+                "Collects natural-language user input, updates the request draft, and "
+                "asks for clarification only when essential fields are still missing."
+            ),
+            model=model,
+            instruction=build_intake_instruction,
+            tools=[
+                get_current_request_draft,
+                apply_request_patch,
+                build_request_preview,
+            ],
+            generate_content_config=intake_generation_config,
+        )
+
+        return SequentialAgent(
+            name="decision_twin_intake_workflow",
+            description=(
+                "Decision Twin natural-language intake workflow that converts chat input "
+                "into a runnable structured request preview."
+            ),
+            sub_agents=[
+                intake_agent,
+                DecisionRunReadinessGateAgent(
+                    name="readiness_gate_agent",
+                    description="Infrastructure gate that marks whether the draft is runnable.",
+                ),
+            ],
+        )

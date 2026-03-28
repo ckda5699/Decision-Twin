@@ -141,6 +141,7 @@ class DecisionResultAssembler:
         trace_metadata = TraceMetadata(
             workflow_version=self._settings.workflow_version,
             model=self._settings.openrouter_model,
+            persistence_backend=self._settings.persistence_backend,
             agent_order=AGENT_ORDER,
             run_started_at=run_started_at,
             run_completed_at=run_completed_at,

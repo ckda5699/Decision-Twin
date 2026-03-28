@@ -438,6 +438,7 @@
   "trace_metadata": {
     "workflow_version": "decision_twin_mvp_v1",
     "model": "openrouter/nvidia/nemotron-3-nano-30b-a3b:free",
+    "persistence_backend": "firestore",
     "agent_order": [
       "scenario_agent",
       "jd_adaptation_agent",

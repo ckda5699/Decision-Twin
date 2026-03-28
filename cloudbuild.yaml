@@ -1,0 +1,13 @@
+substitutions:
+  _IMAGE_URI: europe-west1-docker.pkg.dev/YOUR_PROJECT_ID/decision-twin/decision-twin-backend:latest
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - $_IMAGE_URI
+      - .
+
+images:
+  - $_IMAGE_URI

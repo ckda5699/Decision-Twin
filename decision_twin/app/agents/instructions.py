@@ -16,6 +16,7 @@ STATE_RUN_REQUEST = "decision_run_request"
 STATE_INTAKE_DRAFT = "decision_run_draft"
 STATE_INTAKE_READY = "decision_run_ready"
 STATE_INTAKE_MISSING_FIELDS = "decision_run_missing_fields"
+STATE_INTAKE_DEFAULTS_APPLIED = "decision_run_defaults_applied"
 STATE_SCENARIO_ANALYSIS = "scenario_analysis"
 STATE_ADAPTED_ROLE = "adapted_role"
 STATE_SCORE_CARDS = "candidate_score_cards"
@@ -125,6 +126,8 @@ def build_intake_instruction(context: ReadonlyContext) -> str:
             to_pretty_json(_state_value(context, STATE_INTAKE_DRAFT, {})),
             "Current missing information:",
             to_pretty_json(_state_value(context, STATE_INTAKE_MISSING_FIELDS, [])),
+            "Defaults already applied:",
+            to_pretty_json(_state_value(context, STATE_INTAKE_DEFAULTS_APPLIED, [])),
             "Ready-to-run flag:",
             to_pretty_json(_state_value(context, STATE_INTAKE_READY, False)),
         ]

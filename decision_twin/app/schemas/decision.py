@@ -4,7 +4,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class StrictModel(BaseModel):
@@ -115,9 +115,21 @@ class CandidateProfileInput(StrictModel):
 class DecisionRunRequest(StrictModel):
     role: RoleInput
     scenario: ScenarioInput
-    candidates: list[CandidateProfileInput] = Field(min_length=1, max_length=20)
+    candidates: list[CandidateProfileInput] = Field(default_factory=list, max_length=20)
+    candidate_ids: list[str] = Field(default_factory=list, max_length=20)
     constraints: DecisionConstraints | None = None
     team_context: TeamContextInput | None = None
+
+    @model_validator(mode="after")
+    def validate_candidate_input(self) -> "DecisionRunRequest":
+        if not self.candidates and not self.candidate_ids:
+            raise ValueError("Provide at least one inline candidate or candidate_id.")
+        combined_count = len(self.candidates) + len(
+            [candidate_id for candidate_id in self.candidate_ids if candidate_id]
+        )
+        if combined_count > 20:
+            raise ValueError("A decision run can include at most 20 candidates in total.")
+        return self
 
 
 class ScenarioSignals(StrictModel):
@@ -312,6 +324,7 @@ class TraceEvent(StrictModel):
 class TraceMetadata(StrictModel):
     workflow_version: str
     model: str
+    persistence_backend: str | None = None
     agent_order: list[str]
     run_started_at: datetime
     run_completed_at: datetime
@@ -339,6 +352,7 @@ class DecisionRunRecord(StrictModel):
     status: RunStatus
     workflow_version: str
     model_name: str
+    persistence_backend: str | None = None
     role_title: str
     scenario_title: str | None = None
     error_message: str | None = None
@@ -353,12 +367,34 @@ class StoredDecisionRunResponse(StrictModel):
     trace_events: list[TraceEvent] = Field(default_factory=list)
 
 
+class DecisionRunListResponse(StrictModel):
+    runs: list[DecisionRunRecord] = Field(default_factory=list)
+
+
+class CandidateCatalogListResponse(StrictModel):
+    total_candidates: int = Field(ge=0)
+    returned_count: int = Field(ge=0)
+    candidates: list[CandidateProfileInput] = Field(default_factory=list)
+
+
 class DecisionCompareRequest(StrictModel):
     role: RoleInput
     scenarios: list[ScenarioInput] = Field(min_length=2, max_length=5)
-    candidates: list[CandidateProfileInput] = Field(min_length=1, max_length=20)
+    candidates: list[CandidateProfileInput] = Field(default_factory=list, max_length=20)
+    candidate_ids: list[str] = Field(default_factory=list, max_length=20)
     constraints: DecisionConstraints | None = None
     team_context: TeamContextInput | None = None
+
+    @model_validator(mode="after")
+    def validate_candidate_input(self) -> "DecisionCompareRequest":
+        if not self.candidates and not self.candidate_ids:
+            raise ValueError("Provide at least one inline candidate or candidate_id.")
+        combined_count = len(self.candidates) + len(
+            [candidate_id for candidate_id in self.candidate_ids if candidate_id]
+        )
+        if combined_count > 20:
+            raise ValueError("A comparison request can include at most 20 candidates in total.")
+        return self
 
 
 class ScenarioComparisonItem(StrictModel):
@@ -414,3 +450,17 @@ class DashboardTraceResponse(StrictModel):
 class WorkflowExecutionResult(StrictModel):
     response: DecisionRunResponse
     trace_events: list[TraceEvent]
+
+
+class NaturalLanguageDecisionRequest(StrictModel):
+    message: str = Field(min_length=10)
+    run_if_ready: bool = True
+
+
+class NaturalLanguageDecisionResponse(StrictModel):
+    ready_to_run: bool
+    assistant_message: str
+    missing_information: list[str] = Field(default_factory=list)
+    defaults_applied: list[str] = Field(default_factory=list)
+    request_preview: DecisionRunRequest | None = None
+    result: DecisionRunResponse | None = None
