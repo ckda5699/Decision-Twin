@@ -1,6 +1,6 @@
 # Decision Twin Backend
 
-Decision Twin is a multi-agent, explainable decision intelligence backend for leadership hiring and placement. It ingests a business scenario, adapts role priorities dynamically, evaluates candidates against the changed context, and returns a ranked recommendation with structured reasoning and traceable trade-offs.
+Decision Twin is a multi-agent, explainable decision intelligence backend for leadership hiring and placement. It ingests a business scenario, adapts role priorities dynamically, evaluates candidates against the changed context, recommends an internal-vs-external sourcing strategy, and returns a ranked recommendation with structured reasoning and traceable trade-offs.
 
 ## What this repo contains
 
@@ -10,6 +10,8 @@ Decision Twin is a multi-agent, explainable decision intelligence backend for le
 - OpenRouter model connectivity via environment variables
 - Supabase persistence for runs, inputs, outputs, and trace events
 - Structured JSON APIs for a separate frontend
+- Natural-language briefing and dashboard-trace views on top of stored runs
+- Benchmark fixtures with 540 synthetic profiles and six runnable scenario packs
 
 ## MVP workflow
 
@@ -31,14 +33,14 @@ Core decision intelligence:
 5. Candidate Evaluation Agent
 6. Decision Agent
 
-The root app is still controlled with ADK workflow agents, but it is no longer JSON-only. In ADK Web you can describe the role, scenario, and candidates in normal chat, the Intake Agent will build a draft request, and the infrastructure gate will pause the workflow until enough context exists to run. The scoring layer remains intentionally deterministic. Numeric fit scores are computed in code from structured evidence and scenario-adjusted weights, while LLM agents handle semantic interpretation and explanation.
+The root app is still controlled with ADK workflow agents, but it is no longer JSON-only. In ADK Web you can describe the role, scenario, and candidates in normal chat, the Intake Agent will build a draft request, and the infrastructure gate will pause the workflow until enough context exists to run. The scoring layer remains intentionally deterministic. Numeric fit scores and sourcing-strategy scores are computed in code from structured evidence and scenario-adjusted weights, while LLM agents handle semantic interpretation and explanation.
 
 ## Flow and tools
 
 There are two nested flows:
 
 - Infrastructure flow: `input_gateway_agent -> intake_agent -> readiness_gate_agent -> decision_analysis_team -> response_builder_agent`
-- Core analysis flow: `scenario_agent -> jd_adaptation_agent -> deterministic_scoring_agent -> sourcing_strategy_agent -> candidate_evaluation_agent -> decision_agent`
+- Core analysis flow: `scenario_agent -> jd_adaptation_agent -> deterministic_scoring_agent -> sourcing_strategy_agent -> candidate_evaluation_supervisor_agent -> decision_agent`
 
 Tool map:
 
@@ -51,6 +53,12 @@ Tool map:
 - `deterministic_scoring_agent`, `readiness_gate_agent`, and `response_builder_agent`: code/infrastructure agents, not LLM decision thinkers
 - Sourcing strategy is also deterministic on purpose, so the recommendation stays inspectable and stable under repeated runs.
 - Candidate evaluation is wrapped by a small supervisor that retries once if it returns fewer narratives than candidates.
+
+Decision logic split:
+
+- Deterministic code computes candidate fit score cards and sourcing-strategy scorecards.
+- LLM agents interpret those structured outputs into narratives, trade-offs, and boardroom-ready language.
+- The response assembler packages the final API-safe JSON, trace events, and presentation-friendly artifacts.
 
 Tool behavior:
 
@@ -140,6 +148,12 @@ requirements-dev.txt
 - `GET /api/v1/decision/run/{run_id}/briefing`
 - `GET /api/v1/decision/run/{run_id}/trace`
 - `POST /api/v1/decision/compare`
+
+Response surfaces:
+
+- `/run` returns the full structured decision payload including `scenario_analysis`, `adapted_role`, `sourcing_strategy`, `candidate_evaluations`, `ranking`, `tradeoffs`, and `trace_*`.
+- `/run/{run_id}/briefing` returns a natural-language executive briefing for readouts or lightweight UI panels.
+- `/run/{run_id}/trace` returns a dashboard-friendly stage-by-stage trace with health markers and payload snapshots.
 
 ## Environment variables
 
@@ -231,6 +245,14 @@ Run the six-scenario benchmark matrix against a local API:
 python decision_twin/scripts/run_benchmark_matrix.py --base-url http://127.0.0.1:8080 --include-briefing
 ```
 
+Recommended local test path:
+
+1. Start `adk web` and test the natural-language intake flow with the prompt in `decision_twin/examples/chat_prompt.txt`.
+2. Call `POST /api/v1/decision/run` with `decision_twin/examples/decision_run_request.json`.
+3. Fetch `GET /api/v1/decision/run/{run_id}/briefing`.
+4. Fetch `GET /api/v1/decision/run/{run_id}/trace`.
+5. Run the six benchmark request packs through `decision_twin/scripts/run_benchmark_matrix.py`.
+
 ## Supabase setup
 
 Run the SQL in [decision_twin/sql/001_init.sql](decision_twin/sql/001_init.sql) against your Supabase Postgres project.
@@ -255,9 +277,11 @@ The HTTPS backend API remains structured JSON-first for frontend integration. Th
 
 The repo now includes a larger benchmark set so you can test beyond toy examples:
 
-- Candidate catalog with 540 synthetic leadership profiles: [decision_twin/examples/benchmark/candidate_catalog_540.json](decision_twin/examples/benchmark/candidate_catalog_540.json)
+- Candidate catalog with 540 synthetic leadership profiles and fully unique first/last names: [decision_twin/examples/benchmark/candidate_catalog_540.json](decision_twin/examples/benchmark/candidate_catalog_540.json)
 - Scenario suite with six BMW-style scenario definitions: [decision_twin/examples/benchmark/scenario_suite.json](decision_twin/examples/benchmark/scenario_suite.json)
 - Six runnable request packs with 16 candidates each: [decision_twin/examples/benchmark/benchmark_manifest.json](decision_twin/examples/benchmark/benchmark_manifest.json)
+- Fixture generator: [decision_twin/scripts/generate_benchmark_fixtures.py](decision_twin/scripts/generate_benchmark_fixtures.py)
+- Batch runner: [decision_twin/scripts/run_benchmark_matrix.py](decision_twin/scripts/run_benchmark_matrix.py)
 
 Why there are both a full catalog and smaller request packs:
 
