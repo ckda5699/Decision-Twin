@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     firestore_database_id: str = "(default)"
     firestore_collection_prefix: str = "decision_twin"
 
-    default_shortlist_size: int = 3
+    default_shortlist_size: int = Field(default=5, ge=1, le=10)
 
     @field_validator("cors_allow_origins", mode="before")
     @classmethod

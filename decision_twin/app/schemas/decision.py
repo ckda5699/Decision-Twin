@@ -79,7 +79,7 @@ class ScenarioInput(StrictModel):
 
 
 class DecisionConstraints(StrictModel):
-    shortlist_size: int = Field(default=3, ge=1, le=10)
+    shortlist_size: int = Field(default=5, ge=1, le=10)
     hiring_window_days: int | None = Field(default=None, ge=1, le=365)
     target_start_days: int | None = Field(default=None, ge=1, le=365)
     prioritize_internal_candidates: bool = False

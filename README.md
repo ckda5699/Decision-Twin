@@ -2,60 +2,49 @@
 
 Decision Twin is a multi-agent, explainable decision intelligence backend for leadership hiring and placement. It ingests a business scenario, adapts role priorities dynamically, evaluates candidates against the changed context, recommends an internal-vs-external sourcing strategy, and returns a ranked recommendation with structured reasoning and traceable trade-offs.
 
-## Start here from scratch
+## What This Repo Is
 
-If you are setting this project up from zero in your own Google Cloud project, this is the shortest safe path:
+This repository is the backend runtime for a scenario-aware decision engine, not a generic chatbot and not a frontend app. It is designed to sit behind a UI such as Lovable, accept either structured JSON or free-text hiring prompts, resolve candidate data from a live Firestore catalog, and return a fully inspectable decision payload.
 
-1. Clone the repo.
-2. Create and activate a virtual environment.
-3. Copy [`.env.example`](./.env.example) to `.env`.
-4. Put your own `OPENROUTER_API_KEY` and `GOOGLE_CLOUD_PROJECT` into `.env`.
-5. Install dependencies with `pip install -r requirements.txt` and `pip install -r requirements-dev.txt`.
-6. Authenticate with Google Cloud: `gcloud auth login` and `gcloud auth application-default login`.
-7. Select your project with `gcloud config set project YOUR_PROJECT_ID`.
-8. Enable Firestore, Cloud Run, Cloud Build, and Artifact Registry.
-9. Create the Firestore database.
-10. Seed the candidate catalog with [seed_firestore_candidate_catalog.py](decision_twin/scripts/seed_firestore_candidate_catalog.py).
-11. Run the API locally and test it with the example JSON files in [decision_twin/examples](decision_twin/examples).
-12. Copy [deploy/cloudrun.env.example.yaml](deploy/cloudrun.env.example.yaml) to `deploy/cloudrun.env.yaml`, fill in your own values, then deploy to Cloud Run.
+The central idea is that a leadership hiring or placement decision should be modeled as a changing system state:
 
-If you follow the README sections below in order, you can go from clone to live deployment without adding any extra services beyond OpenRouter and GCP.
+- business scenario
+- role priorities
+- candidate evidence
+- sourcing options
+- team context
+- decision constraints
 
-## Files you are expected to edit
+When that state changes, the backend should recompute the decision instead of pretending the original JD and ranking are still valid.
 
-These are the normal files each new user should copy or edit:
+## What The Backend Actually Does
 
-- [`.env.example`](./.env.example)
-  Copy to `.env` for local runs.
-- [deploy/cloudrun.env.example.yaml](deploy/cloudrun.env.example.yaml)
-  Copy to `deploy/cloudrun.env.yaml` for Cloud Run deployment.
-- [decision_twin/examples/decision_run_request.json](decision_twin/examples/decision_run_request.json)
-  Inline-candidate sample request.
-- [decision_twin/examples/decision_run_request_catalog.json](decision_twin/examples/decision_run_request_catalog.json)
-  Firestore catalog-backed sample request using `candidate_ids`.
-- [decision_twin/examples/decision_run_natural_language_request.json](decision_twin/examples/decision_run_natural_language_request.json)
-  Natural-language sample request for the REST intake endpoint.
-- [decision_twin/examples/benchmark/requests](decision_twin/examples/benchmark/requests)
-  Six larger scenario packs you can edit for testing.
-- [decision_twin/examples/benchmark/candidate_catalog_540.json](decision_twin/examples/benchmark/candidate_catalog_540.json)
-  The catalog fixture you can edit and reseed into Firestore.
+For every run, the system can:
 
-These example files are intentionally kept in the repo so they can be edited, reused, and versioned safely. They do not contain live secrets.
+- interpret a business scenario and convert it into structured scenario signals
+- adapt the role or JD to reflect the current operating context
+- evaluate candidates with deterministic scorecards instead of opaque free-text judgment
+- recommend an internal, external, or blended sourcing strategy
+- rank the candidate pool under the new scenario
+- generate an explainable recommendation with traceable trade-offs
+- persist the full run, output, and trace to Firestore
 
-## What is in this repo
+The backend handles both decision computation and decision traceability, not just API formatting.
 
-- FastAPI service ready for public HTTPS deployment
-- Google ADK multi-agent workflow with visible specialist stages
-- LiteLLM + OpenRouter model access
-- Firestore persistence for runs, traces, and the candidate catalog
-- Natural-language ADK Web flow for local testing
-- JSON-first REST APIs for a frontend or dashboard
-- Natural-language REST intake that can convert a prompt into a runnable request
-- 540-profile synthetic benchmark catalog plus six scenario packs
+## Why This Repo Is Technically Interesting
 
-## Current architecture
+The repo is more than a single-prompt "AI endpoint."
 
-There are two layers in the workflow.
+- It uses Google ADK as an explicit multi-agent orchestration layer, so the workflow is visible and extensible.
+- It separates deterministic scoring logic from LLM interpretation, which makes the system more defensible and auditable.
+- It supports both structured request execution and natural-language intake, so a frontend can choose between form-based and chat-based interaction.
+- It hydrates candidate records from Firestore in real time, so the decision run can use a live profile catalog rather than only inline payloads.
+- It stores stage-by-stage trace events for downstream dashboards, audit views, and debugging.
+- It is deployable as a real HTTPS FastAPI service on Cloud Run rather than a localhost-only prototype.
+
+## Architecture At A Glance
+
+The backend has two layers.
 
 Infrastructure wrappers:
 
@@ -73,11 +62,473 @@ Core decision intelligence:
 5. Candidate Evaluation Agent
 6. Decision Agent
 
-The important split is:
+The important architectural split is:
 
 - deterministic Python computes scorecards and sourcing strategy
 - LLM agents interpret those structured outputs and explain the decision
-- Firestore stores the input, final output, and stage-by-stage trace
+- Firestore stores the candidate catalog, run payloads, and trace history
+
+Details on each agent and its tool set are documented in [Agent And Tool Responsibilities](#agent-and-tool-responsibilities).
+
+## Architecture Diagram
+
+```mermaid
+flowchart LR
+    classDef client fill:#E8F0FE,stroke:#1A73E8,color:#174EA6,stroke-width:1px;
+    classDef gcp fill:#F1F3F4,stroke:#5F6368,color:#202124,stroke-width:1px;
+    classDef runtime fill:#FEF7E0,stroke:#F9AB00,color:#8A4700,stroke-width:1px;
+    classDef agent fill:#E6F4EA,stroke:#34A853,color:#137333,stroke-width:1px;
+    classDef service fill:#F3E8FD,stroke:#A142F4,color:#681DA8,stroke-width:1px;
+    classDef data fill:#E8EAED,stroke:#5F6368,color:#202124,stroke-width:1px;
+    classDef external fill:#FCE8E6,stroke:#EA4335,color:#A50E0E,stroke-width:1px;
+
+    subgraph Clients["Experience Layer"]
+        direction TB
+        Lovable["Lovable frontend<br/>chat, ranking, dashboard"]
+        Docs["Swagger / API clients<br/>REST testing and docs"]
+        AdkWeb["ADK Web<br/>local developer UI"]
+    end
+
+    subgraph GCP["Google Cloud Project"]
+        subgraph Delivery["Build + Deployment Path"]
+            direction TB
+            Repo["Repo source<br/>Dockerfile + cloudbuild.yaml"]
+            CloudBuild["Cloud Build"]
+            Registry["Artifact Registry"]
+            Repo --> CloudBuild --> Registry
+        end
+
+        subgraph CloudRun["Cloud Run service<br/>decision-twin-backend"]
+            direction TB
+            API["FastAPI + Uvicorn<br/>REST endpoints"]
+
+            subgraph ADK["Google ADK runtime<br/>root: decision_twin_orchestrator"]
+                direction LR
+                Root["decision_twin_orchestrator"]
+                Gateway["input_gateway_agent"]
+                Intake["intake_agent"]
+                Gate["readiness_gate_agent"]
+
+                subgraph Team["decision_analysis_team"]
+                    direction LR
+                    Scenario["scenario_agent"]
+                    JD["jd_adaptation_agent"]
+                    Score["deterministic_scoring_agent"]
+                    Source["sourcing_strategy_agent"]
+                    EvalSup["candidate_evaluation_supervisor_agent"]
+                    Eval["candidate_evaluation_agent"]
+                    Decide["decision_agent"]
+                end
+
+                Response["response_builder_agent"]
+                Root --> Gateway --> Intake --> Gate --> Scenario --> JD --> Score --> Source --> EvalSup --> Eval --> Decide --> Response
+            end
+
+            subgraph Services["Python services + adapters"]
+                direction TB
+                IntakeSvc["DecisionIntakeService"]
+                ScoreSvc["CandidateScoringService"]
+                SourceSvc["SourcingStrategyService"]
+                CatalogSvc["CandidateCatalogService"]
+                PersistSvc["Firestore persistence"]
+                Lite["LiteLLM"]
+            end
+        end
+
+        subgraph FirestoreZone["Firestore DB"]
+            direction TB
+            CatalogTable[(candidate_catalog)]
+            RunsTable[(decision_runs)]
+            TraceTable[(artifacts + trace_events)]
+        end
+    end
+
+    subgraph Models["External model path"]
+        OpenRouter["OpenRouter"]
+        Model["Configured model"]
+    end
+
+    Lovable --> API
+    Docs --> API
+    AdkWeb -. local visualization .-> Root
+    Registry --> CloudRun
+    API --> Root
+
+    Intake --> IntakeSvc
+    Score --> ScoreSvc
+    Source --> SourceSvc
+    API --> CatalogSvc
+    CatalogSvc --> CatalogTable
+    Response --> PersistSvc
+    PersistSvc --> RunsTable
+    PersistSvc --> TraceTable
+
+    Scenario -. LLM call .-> Lite
+    JD -. LLM call .-> Lite
+    Eval -. LLM call .-> Lite
+    Decide -. LLM call .-> Lite
+    Lite --> OpenRouter --> Model
+
+    class Lovable,Docs,AdkWeb client
+    class Repo,CloudBuild,Registry gcp
+    class API runtime
+    class Root,Gateway,Intake,Gate,Response,Scenario,JD,Score,Source,EvalSup,Eval,Decide agent
+    class IntakeSvc,ScoreSvc,SourceSvc,CatalogSvc,PersistSvc,Lite service
+    class CatalogTable,RunsTable,TraceTable data
+    class OpenRouter,Model external
+```
+
+## Example Natural-Language Run
+
+This example shows how a free-text hiring prompt moves through the system and becomes a structured decision artifact.
+
+Example prompt:
+
+```text
+We need an SVP Battery JV Integration for Europe. The business context is a politically sensitive battery joint-venture integration with a 9-month window, major partner-governance risk, and pressure to accelerate launch readiness without breaking operational continuity. Our current leadership team is strong in plant operations but weak in external-partner governance and cross-border integration. Start with Nora Weiss, an internal governance-heavy integration leader; Adrian Vale, an external battery JV operator with launch and ramp-up experience; and Sofia Marin, an internal transformation leader with stronger speed credentials but weaker partner-management depth. Keep shortlist size to three, prefer continuity if fit is close, and recommend whether we should stay internal-first or run a blended search.
+```
+
+This is a starter prompt, not a fixed format. You can add extra role context, team gaps, constraints, or JD detail in natural language, and the files under [decision_twin/examples/natural_language](decision_twin/examples/natural_language) show the kinds of extra context the workflow can absorb.
+
+This prompt is more complex than a simple JD-match request because it includes:
+
+- business urgency and time horizon
+- operating continuity risk
+- team-composition gaps
+- internal-versus-external sourcing tension
+- multiple candidate archetypes
+- an explicit shortlist and sourcing decision
+
+What the user experience looks like:
+
+```text
+User:
+  We need an SVP Battery JV Integration for Europe...
+
+Decision Twin:
+  - builds a runnable request draft
+  - resolves candidate and scenario context
+  - scores the candidate pool
+  - recommends sourcing strategy
+  - returns ranking, trade-offs, briefing, and trace
+```
+
+How values move across stages:
+
+```mermaid
+flowchart LR
+    Prompt["Natural-language prompt"] --> Draft["Intake draft<br/>role, scenario, constraints,<br/>candidate hints"]
+    Draft --> Request["DecisionRunRequest<br/>validated structured payload"]
+    Request --> ScenarioOut["scenario_analysis<br/>urgency, continuity,<br/>risk, regional complexity"]
+    ScenarioOut --> RoleOut["adapted_role<br/>shifted priorities +<br/>competency weights"]
+    RoleOut --> Scores["score_cards<br/>fit score + breakdowns"]
+    Scores --> Sourcing["sourcing_strategy<br/>internal vs external vs blended"]
+    Scores --> Narratives["candidate_evaluations<br/>strengths, risks, evidence"]
+    Sourcing --> Decision["final decision<br/>ranking, shortlist,<br/>recommendation"]
+    Narratives --> Decision
+    Decision --> Stored["Firestore<br/>run, artifacts, trace"]
+    Decision --> ResponseOut["API response<br/>frontend-ready JSON"]
+```
+
+Stage-by-stage data movement:
+
+| Stage | Main input | Main output | Why it matters |
+| --- | --- | --- | --- |
+| Intake | Free-text prompt | Request draft | Converts chat into something the workflow can reason over |
+| Request validation | Draft | `DecisionRunRequest` | Locks the run into a stable schema |
+| Scenario analysis | Scenario + team context | `scenario_analysis` | Makes urgency, transformation pressure, and continuity explicit |
+| JD adaptation | Base role + scenario signals | `adapted_role` | Reweights the role against the live business context |
+| Deterministic scoring | Adapted role + candidate evidence | `score_cards` | Produces inspectable, repeatable ranking math |
+| Sourcing strategy | Score cards + constraints | `sourcing_strategy` | Chooses internal, external, or blended search posture |
+| Candidate evaluation | Score cards + evidence bundles | `candidate_evaluations` | Adds narrative interpretation without replacing the score |
+| Decision synthesis | Rankings + sourcing + constraints | `final_recommendation` and `explanation_summary` | Produces the decision that the UI presents |
+| Persistence | Full run state | Firestore records | Makes the run auditable and dashboard-ready |
+
+What the frontend receives back:
+
+```json
+{
+  "run_id": "88482420-8baf-40a2-96ec-18363bcd301a",
+  "status": "completed",
+  "scenario_analysis": {
+    "summary": "The decision sits in a high-stakes battery JV integration with strong partner-governance risk, elevated launch pressure, and a real need to preserve continuity across European operations.",
+    "signals": {
+      "urgency": 0.82,
+      "transformation_pressure": 0.88,
+      "continuity_need": 0.84,
+      "operational_risk": 0.79,
+      "regional_complexity": 0.86
+    }
+  },
+  "adapted_role": {
+    "adapted_role_summary": "Lead European battery JV integration with emphasis on partner governance, launch readiness, operational continuity, and cross-border coordination.",
+    "adapted_priorities": [
+      "Strengthen partner-governance discipline",
+      "Protect operational continuity during integration",
+      "Accelerate launch readiness without destabilizing the core business"
+    ]
+  },
+  "sourcing_strategy": {
+    "recommended_strategy": "blended",
+    "recommendation_label": "Internal-first with external hedge",
+    "summary": "The strongest internal operator is credible enough to anchor the shortlist, but the scenario still justifies keeping one external JV specialist active as a hedge.",
+    "option_scorecards": [
+      {
+        "channel": "internal",
+        "overall_score": 78.4
+      },
+      {
+        "channel": "external",
+        "overall_score": 71.2
+      },
+      {
+        "channel": "blended",
+        "overall_score": 83.1
+      }
+    ]
+  },
+  "candidate_evaluations": [
+    {
+      "candidate_id": "cand-001",
+      "candidate_name": "Nora Weiss",
+      "source": "internal",
+      "fit_score": 81.9,
+      "strengths": [
+        "strong partner-governance discipline",
+        "high continuity value",
+        "credible cross-functional stakeholder management"
+      ],
+      "risks_or_gaps": [
+        "less aggressive launch tempo than the strongest external operator"
+      ],
+      "decision_note": "Best fit for leading an internal-first shortlist under a continuity-sensitive integration scenario."
+    },
+    {
+      "candidate_id": "cand-002",
+      "candidate_name": "Adrian Vale",
+      "source": "external",
+      "fit_score": 76.4,
+      "strengths": [
+        "deep battery JV operating experience",
+        "strong launch-ramp exposure",
+        "external partner credibility"
+      ],
+      "risks_or_gaps": [
+        "higher onboarding and continuity risk"
+      ],
+      "decision_note": "High-value external hedge if governance risk escalates or internal consensus weakens."
+    },
+    {
+      "candidate_id": "cand-003",
+      "candidate_name": "Sofia Marin",
+      "source": "internal",
+      "fit_score": 72.8,
+      "strengths": [
+        "strong transformation speed",
+        "internal network and execution familiarity"
+      ],
+      "risks_or_gaps": [
+        "weaker direct partner-management depth"
+      ],
+      "decision_note": "Useful shortlist option, but less complete than the lead candidate for this specific JV-heavy context."
+    }
+  ],
+  "ranking": [
+    {
+      "rank": 1,
+      "candidate_id": "cand-001",
+      "candidate_name": "Nora Weiss",
+      "fit_score": 81.9,
+      "rationale": "Best balance of governance, continuity, and stakeholder discipline."
+    },
+    {
+      "rank": 2,
+      "candidate_id": "cand-002",
+      "candidate_name": "Adrian Vale",
+      "fit_score": 76.4,
+      "rationale": "Best external hedge due to JV depth and launch readiness."
+    },
+    {
+      "rank": 3,
+      "candidate_id": "cand-003",
+      "candidate_name": "Sofia Marin",
+      "fit_score": 72.8,
+      "rationale": "Strong internal operator, but weaker on partner-governance depth."
+    }
+  ],
+  "tradeoffs": [
+    {
+      "title": "Continuity vs external specialization",
+      "summary": "Nora Weiss offers lower transition risk, while Adrian Vale brings stronger direct JV operating depth."
+    },
+    {
+      "title": "Governance discipline vs transformation tempo",
+      "summary": "Sofia Marin improves speed but is less complete on partner-facing governance."
+    }
+  ],
+  "final_recommendation": "Advance Nora Weiss as the lead candidate, keep Adrian Vale active as an external hedge, and run a blended shortlist of three rather than a pure internal-only search.",
+  "explanation_summary": "The scenario rewards continuity and partner-governance discipline slightly more than pure transformation speed, but the launch-risk profile is high enough that a blended search remains the most defensible sourcing posture.",
+  "shortlisted_candidate_ids": [
+      "cand-001",
+      "cand-002",
+      "cand-003"
+  ],
+  "trace_events": [
+    {
+      "stage": "scenario_analysis",
+      "event_type": "stage_output"
+    },
+    {
+      "stage": "jd_adaptation",
+      "event_type": "stage_output"
+    },
+    {
+      "stage": "deterministic_scoring",
+      "event_type": "stage_output"
+    },
+    {
+      "stage": "sourcing_strategy",
+      "event_type": "stage_output"
+    },
+    {
+      "stage": "decision",
+      "event_type": "stage_output"
+    }
+  ],
+  "trace_metadata": {
+    "workflow_version": "decision_twin_mvp_v1",
+    "model": "openrouter/nvidia/nemotron-3-nano-30b-a3b:free",
+    "persistence_backend": "firestore"
+  }
+}
+```
+
+Natural-language example assets kept in the repo:
+
+- Quick prompt: [decision_twin/examples/chat_prompt.txt](decision_twin/examples/chat_prompt.txt)
+- Battery JV scenario: [decision_twin/examples/natural_language/01_battery_jv_integration.txt](decision_twin/examples/natural_language/01_battery_jv_integration.txt)
+- Quality recovery scenario: [decision_twin/examples/natural_language/02_quality_recovery.txt](decision_twin/examples/natural_language/02_quality_recovery.txt)
+- Supplier disruption scenario: [decision_twin/examples/natural_language/03_supplier_disruption.txt](decision_twin/examples/natural_language/03_supplier_disruption.txt)
+- Sample role/JD: [decision_twin/examples/natural_language/role_jd_battery_jv.txt](decision_twin/examples/natural_language/role_jd_battery_jv.txt)
+- Candidate catalog fixture: [decision_twin/examples/benchmark/candidate_catalog_540.json](decision_twin/examples/benchmark/candidate_catalog_540.json)
+
+## End-To-End Decision Flow
+
+The normal full run path is:
+
+1. accept structured JSON or a natural-language prompt
+2. build or validate a runnable `DecisionRunRequest`
+3. extract scenario signals
+4. adapt role priorities and competency weights
+5. score candidates deterministically
+6. compute sourcing strategy deterministically
+7. add narrative interpretation and trade-off language
+8. assemble the final ranked recommendation
+9. persist the run, artifacts, and trace to Firestore
+10. return a frontend-ready JSON response
+
+## Core Capabilities
+
+- FastAPI service ready for public HTTPS deployment
+- Google ADK multi-agent workflow with visible specialist stages
+- LiteLLM + OpenRouter model access
+- Firestore persistence for runs, traces, and the candidate catalog
+- Natural-language ADK Web flow for local testing
+- REST APIs for a frontend or dashboard, with natural-language intake and structured payload support
+- Natural-language REST intake that can convert a prompt into a runnable request
+- 540-profile synthetic candidate catalog plus a small natural-language prompt library
+
+## Detailed Architecture
+
+There are three practical architectural layers in the system.
+
+Control layer:
+
+1. accept structured JSON or free text
+2. normalize the request
+3. check whether the request is runnable
+4. expose either a preview or a final response contract
+
+Decision layer:
+
+1. Scenario Agent extracts scenario signals
+2. JD Adaptation Agent converts those signals into shifted role priorities
+3. Deterministic Scoring Agent computes candidate scorecards
+4. Deterministic Sourcing Strategy Agent evaluates internal vs external vs blended options
+5. Candidate Evaluation Agent adds narrative evidence and trade-off language
+6. Decision Agent assembles the ranked recommendation and explanation
+
+Data layer:
+
+1. Firestore candidate catalog stores live candidate profiles
+2. Firestore run collections store inputs, outputs, and trace artifacts
+3. frontend or dashboard clients read the final response, briefing, and trace views from the API
+
+What makes the backend more than a model wrapper:
+
+- the orchestration layer makes agent boundaries explicit
+- the scoring layer is deterministic and inspectable
+- the storage layer preserves the decision as a durable artifact
+
+## Agent And Tool Responsibilities
+
+The current workflow contains both true reasoning agents and infrastructure agents. The infrastructure agents move data, guard execution, or format output. The decision agents either use LLM reasoning with tools or run deterministic scoring code.
+
+### Root Orchestration Agents
+
+| Agent | Type | What it does | Tools |
+| --- | --- | --- | --- |
+| `input_gateway_agent` | Custom ADK agent | Detects when the incoming message is already a valid `DecisionRunRequest` JSON payload and fast-tracks it into workflow state. | None |
+| `intake_agent` | LLM agent | Handles chat-style intake, updates the draft request, and asks follow-up questions only when essential context is missing. | `get_current_request_draft`, `apply_request_patch`, `build_request_preview` |
+| `readiness_gate_agent` | Custom ADK agent | Stops execution if the conversational draft is not yet runnable. It is control logic, not decision logic. | None |
+| `response_builder_agent` | Custom ADK agent | Assembles the final API payload returned to ADK Web or other consumers. It is formatting and packaging logic. | None |
+
+### Core Decision Agents
+
+| Agent | Type | What it does | Tools |
+| --- | --- | --- | --- |
+| `scenario_agent` | LLM agent | Interprets the business context and extracts scenario signals such as urgency, transformation pressure, continuity need, risk, and regional complexity. | `get_business_context_snapshot`, `derive_scenario_signal_hints`, `summarize_candidate_pool` |
+| `jd_adaptation_agent` | LLM agent | Reweights the role based on the scenario and produces an adapted role summary, priorities, and competency weights. | `get_role_baseline`, `get_scenario_priority_nudges`, `recommend_competency_weight_shifts` |
+| `deterministic_scoring_agent` | Custom ADK agent | Computes candidate scorecards in Python from structured evidence. It is a deterministic stage, not an LLM stage. | None |
+| `sourcing_strategy_agent` | Custom ADK agent | Computes internal vs external vs blended sourcing guidance using deterministic scoring, constraints, and team context. | None |
+| `candidate_evaluation_agent` | LLM agent | Converts deterministic scorecards into evidence-backed narrative evaluations for each candidate. | `get_candidate_score_cards`, `get_candidate_evidence_bundle`, `compare_candidate_tradeoffs` |
+| `candidate_evaluation_supervisor_agent` | Custom ADK agent | Wraps the candidate evaluation step and retries once if too few candidate narratives are produced. | None |
+| `decision_agent` | LLM agent | Produces the final shortlist logic, trade-offs, and recommendation using ranked candidates, sourcing strategy, and constraints. | `get_ranked_candidate_pack`, `build_tradeoff_matrix`, `check_constraint_alignment`, `get_sourcing_strategy_snapshot` |
+
+### Tool Explanations
+
+The tools stay narrow. They do not perform the final reasoning themselves; they expose grounded state so the LLM agents can reason with structured context instead of guessing.
+
+Intake tools:
+
+- `get_current_request_draft`: returns the current draft, missing fields, and readiness state.
+- `apply_request_patch`: updates one part of the draft without forcing the model to rewrite the full request.
+- `build_request_preview`: validates the draft, applies safe defaults, and tells the workflow whether it is runnable.
+
+Scenario tools:
+
+- `get_business_context_snapshot`: returns role, scenario, team, and candidate context in one bundle.
+- `derive_scenario_signal_hints`: adds deterministic keyword-based hints for urgency, transformation pressure, continuity, and risk.
+- `summarize_candidate_pool`: gives the scenario stage a compact view of the available talent pool.
+
+JD adaptation tools:
+
+- `get_role_baseline`: exposes the original unadapted role definition.
+- `get_scenario_priority_nudges`: translates scenario signals into human-readable priority shifts.
+- `recommend_competency_weight_shifts`: suggests which competencies should increase, hold, or decrease under the scenario.
+
+Candidate evaluation tools:
+
+- `get_candidate_score_cards`: exposes deterministic scorecards for the whole candidate pool.
+- `get_candidate_evidence_bundle`: combines candidate evidence, adapted role context, and the corresponding scorecard.
+- `compare_candidate_tradeoffs`: computes direct deltas between candidates on fit, speed, continuity, and evidence quality.
+
+Decision tools:
+
+- `get_ranked_candidate_pack`: returns ranked scorecards plus merged candidate material and constraints.
+- `build_tradeoff_matrix`: constructs a compact comparison matrix across the top-ranked candidates.
+- `check_constraint_alignment`: verifies whether the shortlist matches sourcing and shortlist constraints.
+- `get_sourcing_strategy_snapshot`: exposes the deterministic internal/external/blended recommendation to the final decision stage.
 
 ## Current API
 
@@ -137,475 +588,22 @@ Relevant files:
 - Catalog service: [decision_twin/app/services/candidate_catalog.py](decision_twin/app/services/candidate_catalog.py)
 - Catalog routes: [decision_twin/app/api/routes/candidates.py](decision_twin/app/api/routes/candidates.py)
 - Firestore seed script: [decision_twin/scripts/seed_firestore_candidate_catalog.py](decision_twin/scripts/seed_firestore_candidate_catalog.py)
-- Catalog-backed run example: [decision_twin/examples/decision_run_request_catalog.json](decision_twin/examples/decision_run_request_catalog.json)
+- Natural-language prompt library: [decision_twin/examples/natural_language](decision_twin/examples/natural_language)
 
-## Environment variables
+## Setup, Testing, and Deployment
 
-Copy the root [`.env.example`](./.env.example) to `.env` for local work.
+The operational guide has been split out so this README stays focused on the backend itself.
 
-Required:
+Use [docs/SETUP.md](docs/SETUP.md) for:
 
-- `OPENROUTER_API_KEY`
-- `PERSISTENCE_BACKEND`
-
-Recommended:
-
-- `OPENROUTER_MODEL`
-- `GOOGLE_CLOUD_PROJECT`
-- `FIRESTORE_DATABASE_ID`
-- `FIRESTORE_COLLECTION_PREFIX`
-- `CORS_ALLOW_ORIGINS`
-
-Optional:
-
-- `OPENROUTER_API_BASE`
-- `OPENROUTER_SITE_URL`
-- `OPENROUTER_APP_NAME`
-- `LOG_LEVEL`
-- `DEFAULT_SHORTLIST_SIZE`
-
-Recommended Firestore settings:
-
-```env
-PERSISTENCE_BACKEND=firestore
-GOOGLE_CLOUD_PROJECT=your-gcp-project-id
-FIRESTORE_DATABASE_ID=(default)
-FIRESTORE_COLLECTION_PREFIX=decision_twin
-```
-
-## Local development
-
-Create a venv and install dependencies:
-
-```bash
-python -m venv .venv
-```
-
-PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-pip install -r requirements-dev.txt
-```
-
-Create local env:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Run the API:
-
-```bash
-uvicorn decision_twin.app.main:app --reload --host 0.0.0.0 --port 8080
-```
-
-Health check:
-
-```bash
-curl http://127.0.0.1:8080/health
-```
-
-Run tests:
-
-```bash
-pytest -q
-```
-
-Recommended first local test order:
-
-1. Edit [decision_twin/examples/decision_run_request.json](decision_twin/examples/decision_run_request.json) if you want an inline-candidate example.
-2. Edit [decision_twin/examples/decision_run_request_catalog.json](decision_twin/examples/decision_run_request_catalog.json) if you want a Firestore-backed example using `candidate_ids`.
-3. Edit [decision_twin/examples/decision_run_natural_language_request.json](decision_twin/examples/decision_run_natural_language_request.json) if you want the backend to accept free text and build the structured request for you.
-4. Start the API with Uvicorn.
-5. Hit `GET /health`.
-6. Hit `GET /api/v1/candidates?limit=5`.
-7. Post one of the JSON example files to `POST /api/v1/decision/run`, post the natural-language example to `POST /api/v1/decision/run-natural-language` for a full final result, or use `POST /api/v1/decision/preview-natural-language` if you only want the structured preview and follow-up needs.
-8. Fetch the stored run back through `GET /api/v1/decision/run/{run_id}`.
-
-## ADK Web local visualization
-
-From the repo root:
-
-```bash
-adk web
-```
-
-Open:
-
-```text
-http://127.0.0.1:8000
-```
-
-In ADK Web you can:
-
-- describe a role/scenario/candidate pool in natural language
-- inspect the agent graph
-- watch tool calls and stage transitions
-- inspect session state
-- view the final assembled Decision Twin JSON
-
-Example chat prompt:
-
-```text
-We need a VP Manufacturing Transformation for EMEA. The business situation is an urgent restructuring push across two delayed plants, so execution speed matters, but continuity and labor sensitivity matter too. Start with Anna Keller, an internal plant operations leader with turnaround experience across Germany and Poland, and Marc Dubois, an external transformation executive with strong multi-country restructuring experience. Prioritize internal candidates if the fit is close.
-```
-
-## GCP project setup from scratch
-
-If you are starting with a brand-new Google Cloud project, do this once before worrying about deployment:
-
-1. Create a Google Cloud project in the console or with `gcloud projects create YOUR_PROJECT_ID`.
-2. Make sure billing or free-trial billing is attached to that project, because Cloud Run and Cloud Build require it.
-3. Install the Google Cloud CLI locally.
-4. Run:
-
-```bash
-gcloud auth login
-gcloud auth application-default login
-gcloud config set project YOUR_PROJECT_ID
-```
-
-5. Enable the required services:
-
-```bash
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com firestore.googleapis.com
-```
-
-6. Create Firestore:
-
-```bash
-gcloud firestore databases create --location=europe-west1 --type=firestore-native
-```
-
-7. Create Artifact Registry:
-
-```bash
-gcloud artifacts repositories create decision-twin \
-  --repository-format=docker \
-  --location=europe-west1
-```
-
-8. Give the Cloud Run runtime identity Firestore access:
-
-```bash
-gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
-  --member="serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com" \
-  --role="roles/datastore.user"
-```
-
-After that, the remaining steps in this README are just env setup, catalog seeding, testing, and deployment.
-
-## Firestore setup
-
-### 1. Enable Firestore in your GCP project
-
-```bash
-gcloud config set project YOUR_PROJECT_ID
-gcloud services enable firestore.googleapis.com
-gcloud firestore databases create --location=europe-west1 --type=firestore-native
-```
-
-If the database already exists, Google will say so and you can continue.
-
-### 2. Configure local env for Firestore
-
-Example local values:
-
-```env
-PERSISTENCE_BACKEND=firestore
-GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
-FIRESTORE_DATABASE_ID=(default)
-FIRESTORE_COLLECTION_PREFIX=decision_twin
-OPENROUTER_API_KEY=your-openrouter-key
-```
-
-### 3. Seed the 540-profile catalog into Firestore
-
-If you want different benchmark candidates, edit [decision_twin/examples/benchmark/candidate_catalog_540.json](decision_twin/examples/benchmark/candidate_catalog_540.json) first, then run the seed command below.
-
-From the repo root:
-
-```bash
-python decision_twin/scripts/seed_firestore_candidate_catalog.py --project YOUR_PROJECT_ID
-```
-
-That writes the candidate fixture into:
-
-- `decision_twin_candidate_catalog`
-
-### 4. Verify the catalog is live
-
-List candidates:
-
-```bash
-curl "http://127.0.0.1:8080/api/v1/candidates?limit=5"
-```
-
-Get one candidate:
-
-```bash
-curl "http://127.0.0.1:8080/api/v1/candidates/cand-0041"
-```
-
-### 5. Run a decision using Firestore candidate ids
-
-Use the catalog-backed sample:
-
-- [decision_twin/examples/decision_run_request_catalog.json](decision_twin/examples/decision_run_request_catalog.json)
-
-Example:
-
-```bash
-curl -X POST "http://127.0.0.1:8080/api/v1/decision/run" \
-  -H "Content-Type: application/json" \
-  --data @decision_twin/examples/decision_run_request_catalog.json
-```
-
-The backend will resolve `candidate_ids` from Firestore before running the workflow.
-
-### 6. Preview a natural-language request
-
-Use the natural-language sample:
-
-- [decision_twin/examples/decision_run_natural_language_request.json](decision_twin/examples/decision_run_natural_language_request.json)
-
-Example:
-
-```bash
-curl -X POST "http://127.0.0.1:8080/api/v1/decision/preview-natural-language" \
-  -H "Content-Type: application/json" \
-  --data @decision_twin/examples/decision_run_natural_language_request.json
-```
-
-What this endpoint does:
-
-1. takes a free-text prompt
-2. runs the ADK intake workflow
-3. returns a structured `DecisionRunRequest` preview
-4. tells you what is still missing if the prompt is not runnable yet
-
-### 7. Run a full decision from natural language
-
-Use the same natural-language sample:
-
-- [decision_twin/examples/decision_run_natural_language_request.json](decision_twin/examples/decision_run_natural_language_request.json)
-
-Example:
-
-```bash
-curl -X POST "http://127.0.0.1:8080/api/v1/decision/run-natural-language" \
-  -H "Content-Type: application/json" \
-  --data @decision_twin/examples/decision_run_natural_language_request.json
-```
-
-This endpoint returns the same full `DecisionRunResponse` shape as `POST /api/v1/decision/run`, so frontend clients can reuse the same rendering contract for both structured JSON and free-text submissions.
-
-## How to confirm Firestore is really being used
-
-There are three easy checks.
-
-1. The run listing:
-
-```bash
-curl "http://127.0.0.1:8080/api/v1/decision/runs"
-```
-
-Look for:
-
-- `"persistence_backend": "firestore"`
-
-2. The stored run:
-
-```bash
-curl "http://127.0.0.1:8080/api/v1/decision/run/RUN_ID"
-```
-
-You should see:
-
-- the stored input payload
-- the stored output payload
-- the trace events
-
-3. Firestore console:
-
-- open Firestore in Google Cloud Console
-- inspect `decision_twin_candidate_catalog`
-- inspect `decision_twin_decision_runs`
-
-Yes, new requests should appear there as they are created.
-
-## Example payloads
-
-Inline-candidate request:
-
-- [decision_twin/examples/decision_run_request.json](decision_twin/examples/decision_run_request.json)
-
-Catalog-backed request:
-
-- [decision_twin/examples/decision_run_request_catalog.json](decision_twin/examples/decision_run_request_catalog.json)
-
-Natural-language request:
-
-- [decision_twin/examples/decision_run_natural_language_request.json](decision_twin/examples/decision_run_natural_language_request.json)
-
-Example outputs:
-
-- Response: [decision_twin/examples/decision_run_response.json](decision_twin/examples/decision_run_response.json)
-- Briefing: [decision_twin/examples/decision_run_briefing.json](decision_twin/examples/decision_run_briefing.json)
-- Trace: [decision_twin/examples/decision_run_trace.json](decision_twin/examples/decision_run_trace.json)
-
-These example JSON files are intentionally committed so you can edit them, branch them, and hand them directly to a frontend builder without needing live credentials first.
-
-## Benchmark fixtures
-
-The repo includes a larger benchmark set:
-
-- 540-profile catalog: [decision_twin/examples/benchmark/candidate_catalog_540.json](decision_twin/examples/benchmark/candidate_catalog_540.json)
-- Six scenario definitions: [decision_twin/examples/benchmark/scenario_suite.json](decision_twin/examples/benchmark/scenario_suite.json)
-- Six runnable request packs: [decision_twin/examples/benchmark/requests](decision_twin/examples/benchmark/requests)
-- Manifest: [decision_twin/examples/benchmark/benchmark_manifest.json](decision_twin/examples/benchmark/benchmark_manifest.json)
-- Generator: [decision_twin/scripts/generate_benchmark_fixtures.py](decision_twin/scripts/generate_benchmark_fixtures.py)
-- Batch runner: [decision_twin/scripts/run_benchmark_matrix.py](decision_twin/scripts/run_benchmark_matrix.py)
-
-The benchmark request packs now use `candidate_ids`, so the backend resolves the real candidate data from the catalog instead of duplicating the full profile objects in every request.
-
-## Cloud Run deployment
-
-### 1. Authenticate and select the project
-
-```bash
-gcloud auth login
-gcloud auth application-default login
-gcloud config set project YOUR_PROJECT_ID
-```
-
-### 2. Enable required services
-
-```bash
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com firestore.googleapis.com
-```
-
-### 3. Create Artifact Registry
-
-```bash
-gcloud artifacts repositories create decision-twin \
-  --repository-format=docker \
-  --location=europe-west1
-```
-
-### 4. Prepare deployment env vars
-
-Copy the template:
-
-```bash
-cp deploy/cloudrun.env.example.yaml deploy/cloudrun.env.yaml
-```
-
-PowerShell:
-
-```powershell
-Copy-Item deploy\cloudrun.env.example.yaml deploy\cloudrun.env.yaml
-```
-
-Set real values in `deploy/cloudrun.env.yaml` for:
-
-- `OPENROUTER_API_KEY`
-- `PERSISTENCE_BACKEND=firestore`
-- `GOOGLE_CLOUD_PROJECT`
-- `FIRESTORE_DATABASE_ID`
-- `FIRESTORE_COLLECTION_PREFIX`
-- `CORS_ALLOW_ORIGINS`
-
-### 5. Build the container
-
-```bash
-gcloud builds submit \
-  --config cloudbuild.yaml \
-  --substitutions _IMAGE_URI=europe-west1-docker.pkg.dev/YOUR_PROJECT_ID/decision-twin/decision-twin-backend:latest
-```
-
-### 6. Deploy to Cloud Run
-
-```bash
-gcloud run deploy decision-twin-backend \
-  --image europe-west1-docker.pkg.dev/YOUR_PROJECT_ID/decision-twin/decision-twin-backend:latest \
-  --platform managed \
-  --region europe-west1 \
-  --allow-unauthenticated \
-  --env-vars-file deploy/cloudrun.env.yaml \
-  --min-instances 0 \
-  --max-instances 1
-```
-
-### 7. Allow Firestore access
-
-Cloud Run needs a service account with Firestore permissions.
-
-The simplest role for this app is:
-
-- `roles/datastore.user`
-
-Example:
-
-```bash
-gcloud projects add-iam-policy-binding YOUR_PROJECT_ID \
-  --member="serviceAccount:PROJECT_NUMBER-compute@developer.gserviceaccount.com" \
-  --role="roles/datastore.user"
-```
-
-### 8. Seed the catalog in the deployed project
-
-After deployment, seed the 540 candidates into the same Firestore project:
-
-```bash
-python decision_twin/scripts/seed_firestore_candidate_catalog.py --project YOUR_PROJECT_ID
-```
-
-### 9. Smoke test the live service
-
-```bash
-curl https://YOUR_CLOUD_RUN_URL/health
-curl https://YOUR_CLOUD_RUN_URL/api/v1/candidates?limit=3
-curl https://YOUR_CLOUD_RUN_URL/api/v1/decision/runs
-```
-
-## GitHub-safe publishing
-
-This repo is set up so you can push it to GitHub safely if you follow the normal rules.
-
-Already protected:
-
-- `.env` is ignored
-- `deploy/cloudrun.env.yaml` is ignored
-- `.adk/` is ignored
-- local temp traces are ignored
-
-What you should commit:
-
-- `.env.example`
-- `deploy/cloudrun.env.example.yaml`
-- code
-- tests
-- example JSON payloads
-
-What you should never commit:
-
-- real `.env`
-- real `deploy/cloudrun.env.yaml`
-- service-account JSON keys
-- real OpenRouter keys
-
-How another user can set this up in their own project:
-
-1. clone the repo
-2. create their own GCP project
-3. enable Firestore, Cloud Build, Artifact Registry, and Cloud Run
-4. set their own `OPENROUTER_API_KEY`
-5. copy `.env.example` to `.env`
-6. seed their own Firestore candidate catalog
-7. deploy with their own `deploy/cloudrun.env.yaml`
+- starting from scratch in a new GCP project
+- environment variable setup
+- local development and testing
+- ADK Web usage
+- Firestore catalog seeding
+- natural-language prompt examples and candidate catalog setup
+- Cloud Run deployment
+- GitHub-safe publishing steps
 
 ## Repo structure
 

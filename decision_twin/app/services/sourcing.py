@@ -263,7 +263,7 @@ class SourcingStrategyService:
         pipeline_strength: float,
         constraints: DecisionConstraints | None,
     ) -> float:
-        shortlist_size = constraints.shortlist_size if constraints else 3
+        shortlist_size = constraints.shortlist_size if constraints else 5
         depth_penalty = 0.0 if pipeline_strength >= 55 else (55 - pipeline_strength) * 0.35
         shortlist_penalty = max(0, shortlist_size - 3) * 2.0
         base_by_channel = {

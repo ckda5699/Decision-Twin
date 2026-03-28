@@ -60,7 +60,7 @@ def check_constraint_alignment(tool_context: ToolContext) -> dict[str, Any]:
     constraints = dict(tool_context.state.get(STATE_CONSTRAINTS, {}))
     score_cards = tool_context.state.get(STATE_SCORE_CARDS, [])
     narratives_payload = tool_context.state.get(STATE_CANDIDATE_NARRATIVES, {})
-    shortlist_size = int(constraints.get("shortlist_size", 3))
+    shortlist_size = int(constraints.get("shortlist_size", 5))
     ranked = (
         sorted(score_cards, key=lambda item: item.get("fit_score", 0), reverse=True)[:shortlist_size]
         if isinstance(score_cards, list)
