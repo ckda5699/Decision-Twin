@@ -1,0 +1,786 @@
+[
+  {
+    "requisition_id": "req-battery-jv-eu-001",
+    "created_at": "2026-03-29T10:15:00Z",
+    "created_by": "seed-data",
+    "status": "pending_analysis",
+    "role": {
+      "role_id": "svp-battery-jv-integration-europe",
+      "title": "SVP Battery JV Integration",
+      "level": "SVP",
+      "department": "Battery Operations",
+      "location": "Munich",
+      "region": "Europe",
+      "time_horizon": "9 months",
+      "base_role_summary": "Lead a politically sensitive battery joint-venture integration across Europe, balancing partner governance, launch readiness, and operational continuity.",
+      "must_have_competencies": [
+        "joint venture integration",
+        "partner governance",
+        "cross-border leadership",
+        "battery operations"
+      ],
+      "nice_to_have_competencies": [
+        "launch readiness",
+        "change management"
+      ],
+      "base_competency_weights": {
+        "joint venture integration": 0.3,
+        "partner governance": 0.25,
+        "cross-border leadership": 0.25,
+        "battery operations": 0.2
+      },
+      "success_outcomes": [
+        "Stabilize the JV governance model",
+        "Protect launch readiness across the network",
+        "Maintain continuity while integrating the operating model"
+      ]
+    },
+    "scenario": {
+      "scenario_id": "battery-jv-europe-q2-2026",
+      "title": "Battery JV Integration Under Launch Pressure",
+      "business_scenario": "BMW is navigating a politically sensitive battery joint-venture integration in Europe with a nine-month delivery window. Partner-governance risk is high, launch readiness cannot slip, and the leadership team needs stronger cross-border integration discipline without breaking operational continuity.",
+      "business_unit": "Battery Operations",
+      "region": "Europe",
+      "time_horizon": "9 months"
+    },
+    "constraints": {
+      "shortlist_size": 3,
+      "hiring_window_days": 45,
+      "target_start_days": 60,
+      "prioritize_internal_candidates": true,
+      "mandatory_competencies": [
+        "joint venture integration",
+        "partner governance",
+        "cross-border leadership"
+      ],
+      "require_regional_experience": [
+        "Germany",
+        "Poland",
+        "Hungary"
+      ],
+      "notes": "Prefer continuity if fit is close, but keep a credible external hedge."
+    },
+    "team_context": {
+      "team_summary": "The current leadership bench is strong in plant operations but weaker in external-partner governance and cross-border integration.",
+      "leadership_gaps": [
+        "partner governance",
+        "cross-border integration",
+        "JV operating cadence"
+      ],
+      "current_priorities": [
+        "launch readiness",
+        "operational continuity",
+        "governance stability"
+      ],
+      "regions_covered": [
+        "Germany",
+        "Hungary",
+        "Poland"
+      ],
+      "constraints": [
+        "politically sensitive partner environment",
+        "visible board oversight"
+      ]
+    },
+    "candidates": [
+      {
+        "id": "cand-jv-001",
+        "name": "Nora Weiss",
+        "source": "internal",
+        "headline": "Governance-heavy integration leader with strong plant credibility",
+        "title": "VP Integration Governance",
+        "years_experience": 17,
+        "domain_experience": [
+          "joint venture integration",
+          "battery operations",
+          "governance"
+        ],
+        "leadership_experience": 9,
+        "regions_exposed": [
+          "Germany",
+          "Hungary",
+          "Poland"
+        ],
+        "notable_projects": [
+          "Led governance reset for a cross-border industrial partnership",
+          "Coordinated post-deal operating cadence across three sites"
+        ],
+        "strengths": [
+          "strong continuity value",
+          "board-ready governance discipline",
+          "credible with plant leaders"
+        ],
+        "concerns": [
+          "less outside-market variety than external peers"
+        ],
+        "profile_summary": "Internal integration leader with strong governance rigor, deep regional credibility, and a steady operating style well suited to politically sensitive JV work."
+      },
+      {
+        "id": "cand-jv-002",
+        "name": "Adrian Vale",
+        "source": "external",
+        "headline": "Battery JV operator with launch and ramp-up experience across Europe",
+        "title": "Senior Vice President Battery Integration",
+        "years_experience": 19,
+        "domain_experience": [
+          "battery operations",
+          "joint venture integration",
+          "launch readiness"
+        ],
+        "leadership_experience": 11,
+        "regions_exposed": [
+          "Germany",
+          "France",
+          "Poland"
+        ],
+        "notable_projects": [
+          "Led battery JV ramp-up across two European sites",
+          "Rebuilt cross-partner launch governance for a cell manufacturing venture"
+        ],
+        "strengths": [
+          "deep JV operating depth",
+          "strong launch readiness experience",
+          "credible transformation pace"
+        ],
+        "concerns": [
+          "higher onboarding requirement",
+          "lower continuity value than internal options"
+        ],
+        "profile_summary": "External battery JV executive with strong launch and integration depth, especially valuable if the business prioritizes transformation intensity over internal continuity."
+      },
+      {
+        "id": "cand-jv-003",
+        "name": "Sofia Marin",
+        "source": "internal",
+        "headline": "Transformation leader with stronger speed credentials than partner-governance depth",
+        "title": "VP Transformation Delivery",
+        "years_experience": 15,
+        "domain_experience": [
+          "transformation leadership",
+          "program governance",
+          "industrial operations"
+        ],
+        "leadership_experience": 8,
+        "regions_exposed": [
+          "Germany",
+          "Romania",
+          "Hungary"
+        ],
+        "notable_projects": [
+          "Accelerated a multi-plant transformation office",
+          "Built executive rhythm for a regional operations recovery program"
+        ],
+        "strengths": [
+          "strong execution speed",
+          "internal credibility",
+          "good program discipline"
+        ],
+        "concerns": [
+          "weaker partner-management depth",
+          "less direct battery JV experience"
+        ],
+        "profile_summary": "Internal transformation operator with strong mobilization speed and solid governance habits, but lighter partner-governance depth than the leading JV specialists."
+      }
+    ]
+  },
+  {
+    "requisition_id": "req-quality-recovery-eu-001",
+    "created_at": "2026-03-29T10:20:00Z",
+    "created_by": "seed-data",
+    "status": "pending_analysis",
+    "role": {
+      "role_id": "svp-quality-recovery-europe",
+      "title": "SVP Quality Recovery",
+      "level": "SVP",
+      "department": "Quality",
+      "location": "Munich",
+      "region": "Europe",
+      "time_horizon": "6 months",
+      "base_role_summary": "Lead a regional quality recovery effort after a visible supplier-driven incident, restoring containment discipline, supplier confidence, and operational stability across multiple plants.",
+      "must_have_competencies": [
+        "quality recovery",
+        "supplier governance",
+        "crisis leadership",
+        "plant credibility"
+      ],
+      "nice_to_have_competencies": [
+        "turnaround execution",
+        "regional coordination"
+      ],
+      "base_competency_weights": {
+        "quality recovery": 0.3,
+        "supplier governance": 0.25,
+        "crisis leadership": 0.25,
+        "plant credibility": 0.2
+      },
+      "success_outcomes": [
+        "Stabilize containment across affected plants",
+        "Restore supplier accountability and escalation discipline",
+        "Rebuild confidence with regional operations leaders"
+      ]
+    },
+    "scenario": {
+      "scenario_id": "quality-recovery-europe-q2-2026",
+      "title": "Supplier-Driven Quality Recovery",
+      "business_scenario": "A visible supplier-driven quality incident is forcing a Europe-wide recovery effort. Faster containment is required, but plant trust, supplier governance, and regional operational credibility matter as much as raw speed.",
+      "business_unit": "Quality",
+      "region": "Europe",
+      "time_horizon": "6 months"
+    },
+    "constraints": {
+      "shortlist_size": 3,
+      "hiring_window_days": 30,
+      "target_start_days": 45,
+      "prioritize_internal_candidates": true,
+      "mandatory_competencies": [
+        "quality recovery",
+        "supplier governance"
+      ],
+      "require_regional_experience": [
+        "Germany",
+        "Hungary"
+      ],
+      "notes": "Prefer internal candidates when fit is close because plant credibility is critical."
+    },
+    "team_context": {
+      "team_summary": "The existing team is strong in day-to-day operations but weaker in crisis governance and supplier reset leadership.",
+      "leadership_gaps": [
+        "supplier reset leadership",
+        "crisis governance",
+        "quality system discipline at regional level"
+      ],
+      "current_priorities": [
+        "containment speed",
+        "supplier accountability",
+        "plant confidence"
+      ],
+      "regions_covered": [
+        "Germany",
+        "Hungary",
+        "Romania"
+      ],
+      "constraints": [
+        "high executive visibility",
+        "supplier relationships already strained"
+      ]
+    },
+    "candidates": [
+      {
+        "id": "cand-qr-001",
+        "name": "Miriam Vogel",
+        "source": "internal",
+        "headline": "Internal quality leader with recovery credibility in Germany and Hungary",
+        "title": "Vice President Quality Operations",
+        "years_experience": 18,
+        "domain_experience": [
+          "quality recovery",
+          "plant operations",
+          "supplier governance"
+        ],
+        "leadership_experience": 10,
+        "regions_exposed": [
+          "Germany",
+          "Hungary",
+          "Austria"
+        ],
+        "notable_projects": [
+          "Led containment program after a major supplier deviation",
+          "Reset quality escalation cadence across two plants"
+        ],
+        "strengths": [
+          "high plant trust",
+          "strong internal context",
+          "credible recovery discipline"
+        ],
+        "concerns": [
+          "slightly less external-reset experience than the strongest outside option"
+        ],
+        "profile_summary": "Internal quality executive with strong recovery credibility, deep plant relationships, and enough supplier-governance experience to move quickly without sacrificing continuity."
+      },
+      {
+        "id": "cand-qr-002",
+        "name": "Stefan Morel",
+        "source": "external",
+        "headline": "Turnaround executive with supplier reset and board-facing crisis experience",
+        "title": "Senior Vice President Quality Transformation",
+        "years_experience": 20,
+        "domain_experience": [
+          "supplier governance",
+          "quality recovery",
+          "turnaround leadership"
+        ],
+        "leadership_experience": 12,
+        "regions_exposed": [
+          "France",
+          "Germany",
+          "Spain"
+        ],
+        "notable_projects": [
+          "Led a supplier quality reset across a Tier 1 network",
+          "Presented recovery plan directly to board and regional COO"
+        ],
+        "strengths": [
+          "strong external reset playbook",
+          "high crisis intensity",
+          "excellent executive communication"
+        ],
+        "concerns": [
+          "no BMW internal context",
+          "higher onboarding risk"
+        ],
+        "profile_summary": "External quality turnaround executive with deep supplier-reset capability and strong board-facing crisis leadership, best suited if the business wants a more forceful external intervention."
+      },
+      {
+        "id": "cand-qr-003",
+        "name": "Lena Hart",
+        "source": "internal",
+        "headline": "Fast-moving transformation operator with lighter quality systems depth",
+        "title": "VP Transformation Delivery",
+        "years_experience": 14,
+        "domain_experience": [
+          "transformation leadership",
+          "operations management",
+          "process improvement"
+        ],
+        "leadership_experience": 7,
+        "regions_exposed": [
+          "Germany",
+          "Czech Republic",
+          "Hungary"
+        ],
+        "notable_projects": [
+          "Ran a regional change acceleration office",
+          "Improved reporting discipline across multiple operations teams"
+        ],
+        "strengths": [
+          "strong speed of execution",
+          "internal network",
+          "good cross-functional coordination"
+        ],
+        "concerns": [
+          "less direct quality depth",
+          "weaker supplier-governance track record"
+        ],
+        "profile_summary": "Internal transformation operator who can mobilize quickly and stabilize execution rhythms, but is less proven on deep quality recovery and supplier-reset work."
+      }
+    ]
+  },
+  {
+    "requisition_id": "req-digital-ops-dach-001",
+    "created_at": "2026-03-29T10:35:00Z",
+    "created_by": "seed-data",
+    "status": "pending_analysis",
+    "role": {
+      "role_id": "head-digital-operations-dach",
+      "title": "Head of Digital Operations",
+      "level": "Director",
+      "department": "Technology",
+      "location": "Berlin",
+      "region": "DACH",
+      "time_horizon": "6 months",
+      "base_role_summary": "Lead digital transformation and operations across DACH, driving technology adoption, governance discipline, and measurable operational efficiency across multiple business units.",
+      "must_have_competencies": [
+        "digital transformation",
+        "operations management",
+        "stakeholder management",
+        "cross-functional leadership",
+        "change management"
+      ],
+      "nice_to_have_competencies": [
+        "agile methodology",
+        "data analytics",
+        "vendor management"
+      ],
+      "base_competency_weights": {
+        "digital transformation": 0.3,
+        "operations management": 0.25,
+        "stakeholder management": 0.2,
+        "cross-functional leadership": 0.15,
+        "change management": 0.1
+      },
+      "success_outcomes": [
+        "Digitize core operations across DACH within 6 months",
+        "Build a high-performing digital ops team",
+        "Deliver measurable efficiency gains across business units",
+        "Establish a regional digital governance framework"
+      ]
+    },
+    "scenario": {
+      "scenario_id": "dach-digital-ops-q2-2026",
+      "title": "DACH Digital Operations Transformation",
+      "business_scenario": "BMW DACH needs to accelerate digital operations transformation after a strategic review. Legacy systems need modernization, cross-unit coordination is fragmented, and the business must deliver measurable efficiency gains within two quarters.",
+      "business_unit": "Technology",
+      "region": "DACH",
+      "time_horizon": "6 months"
+    },
+    "constraints": {
+      "shortlist_size": 5,
+      "hiring_window_days": 45,
+      "target_start_days": 60,
+      "prioritize_internal_candidates": false,
+      "mandatory_competencies": [
+        "digital transformation",
+        "operations management"
+      ],
+      "require_regional_experience": [
+        "Germany",
+        "Austria",
+        "Switzerland"
+      ],
+      "notes": "Balance transformation depth with speed of adoption across the DACH network."
+    },
+    "team_context": {
+      "team_summary": "The current DACH technology team is strong in infrastructure but lacks digital transformation leadership and cross-unit coordination capability.",
+      "leadership_gaps": [
+        "digital transformation governance",
+        "cross-unit digital coordination",
+        "change leadership at scale"
+      ],
+      "current_priorities": [
+        "legacy system modernization",
+        "operational efficiency",
+        "digital talent development"
+      ],
+      "regions_covered": [
+        "Germany",
+        "Austria",
+        "Switzerland"
+      ],
+      "constraints": [
+        "limited internal digital transformation bench",
+        "aggressive timeline pressure",
+        "multiple stakeholder groups to align"
+      ]
+    },
+    "candidates": [
+      {
+        "id": "cand-do-001",
+        "name": "Amara Coranen",
+        "source": "internal",
+        "headline": "Internal digital operations leader with strong continuity and multi-plant rollout exposure",
+        "title": "Senior Director Digital Operations",
+        "years_experience": 14,
+        "domain_experience": [
+          "digital transformation",
+          "digital operations",
+          "manufacturing systems"
+        ],
+        "leadership_experience": 7,
+        "regions_exposed": [
+          "Germany",
+          "Austria",
+          "Switzerland"
+        ],
+        "notable_projects": [
+          "Led a multi-plant digital reporting rollout across DACH",
+          "Improved operating governance for regional digital programs"
+        ],
+        "strengths": [
+          "strong internal continuity",
+          "good plant credibility",
+          "solid rollout discipline"
+        ],
+        "concerns": [
+          "less large-scale transformation breadth than the strongest external option"
+        ],
+        "profile_summary": "Internal digital operations leader with strong DACH context, solid execution discipline, and a good balance of continuity and transformation readiness."
+      },
+      {
+        "id": "cand-do-002",
+        "name": "Amiel Corport",
+        "source": "external",
+        "headline": "External operator with deeper digital transformation breadth but less internal context",
+        "title": "VP Digital Transformation",
+        "years_experience": 18,
+        "domain_experience": [
+          "digital transformation",
+          "enterprise technology",
+          "operating model change"
+        ],
+        "leadership_experience": 10,
+        "regions_exposed": [
+          "Germany",
+          "Switzerland",
+          "France"
+        ],
+        "notable_projects": [
+          "Led end-to-end digital operations transformation for an automotive supplier",
+          "Built a regional digital center of excellence"
+        ],
+        "strengths": [
+          "strong transformation delivery",
+          "high change leadership",
+          "good DACH exposure"
+        ],
+        "concerns": [
+          "higher onboarding time",
+          "no BMW internal context"
+        ],
+        "profile_summary": "External digital transformation executive with strong delivery depth and broader outside-market playbooks, best suited if transformation intensity outweighs continuity."
+      },
+      {
+        "id": "cand-do-003",
+        "name": "Ameon Corvik",
+        "source": "internal",
+        "headline": "Internal quality-and-operations leader with strong execution speed but lighter digital depth",
+        "title": "Director Operations Excellence",
+        "years_experience": 15,
+        "domain_experience": [
+          "operations management",
+          "quality recovery",
+          "process improvement"
+        ],
+        "leadership_experience": 8,
+        "regions_exposed": [
+          "Germany",
+          "Austria",
+          "Czech Republic"
+        ],
+        "notable_projects": [
+          "Improved operational discipline across a regional network",
+          "Led digital dashboard adoption inside plant operations"
+        ],
+        "strengths": [
+          "fast mobilization",
+          "good operational credibility",
+          "strong internal network"
+        ],
+        "concerns": [
+          "lighter pure digital-transformation depth"
+        ],
+        "profile_summary": "Internal operations leader with strong speed and implementation discipline, but lighter digital-transformation depth than the leading digital specialists."
+      },
+      {
+        "id": "cand-do-004",
+        "name": "Areris Eldrov",
+        "source": "external",
+        "headline": "External transformation leader with strong change-management experience",
+        "title": "VP Transformation Programs",
+        "years_experience": 17,
+        "domain_experience": [
+          "supply chain transformation",
+          "change management",
+          "digital operations"
+        ],
+        "leadership_experience": 9,
+        "regions_exposed": [
+          "Germany",
+          "Netherlands",
+          "Austria"
+        ],
+        "notable_projects": [
+          "Led cross-functional change program during technology modernization",
+          "Built transformation governance across multiple business units"
+        ],
+        "strengths": [
+          "strong change management",
+          "good governance discipline",
+          "solid transformation breadth"
+        ],
+        "concerns": [
+          "weaker direct BMW context",
+          "less plant credibility than internal options"
+        ],
+        "profile_summary": "External transformation leader with strong governance and change-management depth, useful as a blended-search option when broader transformation thinking is needed."
+      },
+      {
+        "id": "cand-do-005",
+        "name": "Lina Verhoeven",
+        "source": "internal",
+        "headline": "Internal program governance leader with strong stakeholder management",
+        "title": "Director Program Governance",
+        "years_experience": 16,
+        "domain_experience": [
+          "program governance",
+          "stakeholder management",
+          "digital operating rhythm"
+        ],
+        "leadership_experience": 8,
+        "regions_exposed": [
+          "Germany",
+          "Switzerland",
+          "Austria"
+        ],
+        "notable_projects": [
+          "Built executive reporting cadence for digital programs",
+          "Coordinated stakeholder alignment across multiple business units"
+        ],
+        "strengths": [
+          "strong stakeholder management",
+          "good governance discipline",
+          "internal credibility"
+        ],
+        "concerns": [
+          "weaker hands-on digital rollout depth"
+        ],
+        "profile_summary": "Internal governance-heavy leader with strong stakeholder discipline and good regional fit, but less direct hands-on digital rollout depth than the top transformation candidates."
+      }
+    ]
+  },
+  {
+    "requisition_id": "req-svp-production-india-001",
+    "created_at": "2026-03-29T10:40:00Z",
+    "created_by": "seed-data",
+    "status": "pending_analysis",
+    "role": {
+      "role_id": "svp-production-india",
+      "title": "SVP Production",
+      "level": "SVP",
+      "department": "Production",
+      "location": "Pune",
+      "region": "India",
+      "time_horizon": "90 days",
+      "base_role_summary": "Lead production stability and continuity across India during a high-risk geopolitical period, protecting plant output, supplier coordination, and executive escalation discipline.",
+      "must_have_competencies": [
+        "production leadership",
+        "crisis response",
+        "continuity management",
+        "supplier coordination"
+      ],
+      "nice_to_have_competencies": [
+        "regional escalation",
+        "cross-functional leadership",
+        "manufacturing governance"
+      ],
+      "base_competency_weights": {
+        "production leadership": 0.3,
+        "crisis response": 0.25,
+        "continuity management": 0.25,
+        "supplier coordination": 0.2
+      },
+      "success_outcomes": [
+        "Protect production stability during geopolitical disruption",
+        "Strengthen supplier-response and escalation cadence",
+        "Keep plant continuity and executive visibility under control"
+      ]
+    },
+    "scenario": {
+      "scenario_id": "india-production-war-risk-q2-2026",
+      "title": "India Production Continuity Under Geopolitical Stress",
+      "business_scenario": "Middle East conflict and related supply instability are raising continuity risk for India production operations. The business needs a senior production leader who can stabilize output, manage escalation, and maintain execution discipline under pressure.",
+      "business_unit": "Production",
+      "region": "India",
+      "time_horizon": "90 days"
+    },
+    "constraints": {
+      "shortlist_size": 5,
+      "hiring_window_days": 21,
+      "target_start_days": 30,
+      "prioritize_internal_candidates": true,
+      "mandatory_competencies": [
+        "production leadership",
+        "crisis response",
+        "continuity management"
+      ],
+      "require_regional_experience": [
+        "India"
+      ],
+      "notes": "Search the available candidate pool if no explicit candidates are provided."
+    },
+    "team_context": {
+      "team_summary": "The India production team is strong on day-to-day plant execution but weaker in regional crisis orchestration and executive escalation under geopolitical stress.",
+      "leadership_gaps": [
+        "regional crisis orchestration",
+        "supplier escalation under stress",
+        "production continuity governance"
+      ],
+      "current_priorities": [
+        "production stability",
+        "continuity",
+        "faster escalation"
+      ],
+      "regions_covered": [
+        "India"
+      ],
+      "constraints": [
+        "high geopolitical uncertainty",
+        "short mobilization window"
+      ]
+    },
+    "candidates": []
+  },
+  {
+    "requisition_id": "req-manufacturing-transformation-emea-002",
+    "created_at": "2026-03-29T10:45:00Z",
+    "created_by": "seed-data",
+    "status": "pending_analysis",
+    "role": {
+      "role_id": "vp-manufacturing-transformation-emea",
+      "title": "VP Manufacturing Transformation",
+      "level": "VP",
+      "department": "Manufacturing",
+      "location": "Munich",
+      "region": "EMEA",
+      "time_horizon": "6 months",
+      "base_role_summary": "Lead an urgent EMEA manufacturing transformation across delayed plants while balancing execution speed, continuity, labor sensitivity, and regional coordination.",
+      "must_have_competencies": [
+        "manufacturing transformation",
+        "plant operations",
+        "stakeholder management",
+        "regional coordination"
+      ],
+      "nice_to_have_competencies": [
+        "turnaround governance",
+        "labor-sensitive change management"
+      ],
+      "base_competency_weights": {
+        "manufacturing transformation": 0.32,
+        "plant operations": 0.26,
+        "stakeholder management": 0.22,
+        "regional coordination": 0.2
+      },
+      "success_outcomes": [
+        "Stabilize execution across delayed plants",
+        "Accelerate transformation without damaging continuity",
+        "Maintain labor-sensitive credibility"
+      ]
+    },
+    "scenario": {
+      "scenario_id": "emea-restructuring-q2-2026",
+      "title": "EMEA Manufacturing Transformation Under Delay Pressure",
+      "business_scenario": "Two EMEA plants are behind plan, labor sensitivity is high, and the business needs a transformation leader who can move fast without breaking continuity, workforce trust, or regional coordination.",
+      "business_unit": "Manufacturing",
+      "region": "EMEA",
+      "time_horizon": "6 months"
+    },
+    "constraints": {
+      "shortlist_size": 5,
+      "hiring_window_days": 45,
+      "target_start_days": 60,
+      "prioritize_internal_candidates": true,
+      "mandatory_competencies": [
+        "manufacturing transformation",
+        "plant operations",
+        "stakeholder management"
+      ],
+      "require_regional_experience": [
+        "Germany",
+        "Poland"
+      ],
+      "notes": "Search the available candidate pool and prefer internal talent if fit is close."
+    },
+    "team_context": {
+      "team_summary": "The current leadership team is solid on steady-state operations but weaker in turnaround governance and multi-plant transformation.",
+      "leadership_gaps": [
+        "turnaround governance",
+        "multi-plant transformation",
+        "labor-sensitive change leadership"
+      ],
+      "current_priorities": [
+        "execution speed",
+        "operational stability",
+        "workforce trust"
+      ],
+      "regions_covered": [
+        "Germany",
+        "Poland",
+        "Hungary"
+      ],
+      "constraints": [
+        "delayed plants",
+        "high labor sensitivity"
+      ]
+    },
+    "candidates": []
+  }
+]

@@ -35,6 +35,8 @@ These are the normal files each new user should copy or edit:
   Additional natural-language scenarios and a sample JD.
 - [decision_twin/examples/benchmark/candidate_catalog_540.json](../decision_twin/examples/benchmark/candidate_catalog_540.json)
   The catalog fixture you can edit and reseed into Firestore.
+- [decision_twin/examples/open_role_payload.json](../decision_twin/examples/open_role_payload.json)
+  Example requisition payload for the open-roles API.
 
 These example files stay in the repo so they can be edited, reused, and versioned safely. They do not contain live secrets.
 
@@ -118,9 +120,10 @@ Recommended first local test order:
 2. Start the API with Uvicorn.
 3. Hit `GET /health`.
 4. Hit `GET /api/v1/candidates?limit=5`.
-5. Use Swagger at `/docs` or a terminal request to post the natural-language prompt to `POST /api/v1/decision/run-natural-language`.
-6. If you want a preview-only pass first, call `POST /api/v1/decision/preview-natural-language`.
-7. Fetch the stored run back through `GET /api/v1/decision/run/{run_id}`.
+5. Hit `GET /api/v1/open-roles` to confirm the requisition API is exposed.
+6. Use Swagger at `/docs` or a terminal request to post the natural-language prompt to `POST /api/v1/decision/run-natural-language`.
+7. If you want a preview-only pass first, call `POST /api/v1/decision/preview-natural-language`.
+8. Fetch the stored run back through `GET /api/v1/decision/run/{run_id}`.
 
 ## ADK Web Local Visualization
 
@@ -319,6 +322,7 @@ You should see:
 
 - open Firestore in Google Cloud Console
 - inspect `decision_twin_candidate_catalog`
+- inspect `decision_twin_open_roles`
 - inspect `decision_twin_decision_runs`
 
 New requests should appear there as they are created.
@@ -332,6 +336,7 @@ The repo keeps a small NL-first example set:
 - quality recovery scenario: [decision_twin/examples/natural_language/02_quality_recovery.txt](../decision_twin/examples/natural_language/02_quality_recovery.txt)
 - supplier disruption scenario: [decision_twin/examples/natural_language/03_supplier_disruption.txt](../decision_twin/examples/natural_language/03_supplier_disruption.txt)
 - sample role/JD: [decision_twin/examples/natural_language/role_jd_battery_jv.txt](../decision_twin/examples/natural_language/role_jd_battery_jv.txt)
+- open-role payload: [decision_twin/examples/open_role_payload.json](../decision_twin/examples/open_role_payload.json)
 
 These text files are meant to be copied, edited, and pasted into ADK Web, Swagger, or the frontend chat interface.
 
@@ -342,6 +347,20 @@ The repo keeps the Firestore seed dataset here:
 - [decision_twin/examples/benchmark/candidate_catalog_540.json](../decision_twin/examples/benchmark/candidate_catalog_540.json)
 
 This file is still useful even in an NL-first workflow because the backend hydrates candidate records from Firestore at run time.
+
+## Open Roles API
+
+The backend also exposes a Firestore-backed requisition store for frontend role management.
+
+Endpoints:
+
+- `GET /api/v1/open-roles`
+- `GET /api/v1/open-roles/{requisition_id}`
+- `POST /api/v1/open-roles`
+- `PUT /api/v1/open-roles/{requisition_id}`
+- `DELETE /api/v1/open-roles/{requisition_id}`
+
+Use [decision_twin/examples/open_role_payload.json](../decision_twin/examples/open_role_payload.json) as the starter payload for Swagger or terminal requests.
 
 ## Cloud Run Deployment
 

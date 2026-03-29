@@ -472,8 +472,8 @@ class SourcingStrategyService:
         target_start_days = constraints.target_start_days if constraints else None
         if channel == SourcingStrategyChannel.internal:
             next_step = (
-                "Run an internal-first shortlist and executive calibration immediately, "
-                "with final sponsor interviews scheduled inside the next two weeks."
+                "Run an internal-first slate review and executive calibration immediately, "
+                "with a final sponsor decision checkpoint scheduled inside the next two weeks."
             )
             contingency = (
                 "If the internal slate falls below the required bar or offer acceptance stalls, "

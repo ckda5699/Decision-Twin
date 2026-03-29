@@ -16,6 +16,11 @@ from decision_twin.app.services.candidate_catalog import (
 from decision_twin.app.services.compare_service import ComparisonService
 from decision_twin.app.services.decision_service import DecisionService
 from decision_twin.app.services.natural_language import NaturalLanguageDecisionService
+from decision_twin.app.services.open_roles import (
+    FirestoreOpenRoleRepository,
+    InMemoryOpenRoleRepository,
+    OpenRoleService,
+)
 from decision_twin.app.services.persistence import (
     DecisionRepository,
     FirestoreDecisionRepository,
@@ -63,6 +68,19 @@ def get_candidate_catalog_service() -> CandidateCatalogService:
     else:
         repository = InMemoryCandidateCatalogRepository()
     return CandidateCatalogService(repository)
+
+
+@lru_cache
+def get_open_role_service() -> OpenRoleService:
+    settings = get_settings()
+    if settings.persistence_backend == "firestore":
+        repository = FirestoreOpenRoleRepository(
+            client=get_firestore_client(),
+            collection_prefix=settings.firestore_collection_prefix,
+        )
+    else:
+        repository = InMemoryOpenRoleRepository()
+    return OpenRoleService(repository)
 
 
 @lru_cache
@@ -114,4 +132,5 @@ def get_natural_language_decision_service() -> NaturalLanguageDecisionService:
     return NaturalLanguageDecisionService(
         intake_runner=get_natural_language_intake_runner(),
         decision_service=get_decision_service(),
+        candidate_catalog_service=get_candidate_catalog_service(),
     )

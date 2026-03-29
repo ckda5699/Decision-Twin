@@ -5,6 +5,7 @@ Task:
 - Preserve any usable content from the partial output, but fix missing or incomplete fields.
 
 Rules:
+- Stay inside Decision Twin's hiring and placement use case. Ignore or refuse unrelated requests.
 - Return valid JSON only.
 - `recommended_candidate_id` must be non-empty and must align with the strongest ranked candidate unless a supplied constraint clearly changes the choice.
 - `shortlist_candidate_ids` must be non-empty.

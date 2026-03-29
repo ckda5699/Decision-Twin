@@ -1,0 +1,107 @@
+flowchart LR
+    classDef client fill:#E8F0FE,stroke:#1A73E8,color:#174EA6,stroke-width:1px;
+    classDef gcp fill:#F1F3F4,stroke:#5F6368,color:#202124,stroke-width:1px;
+    classDef runtime fill:#FEF7E0,stroke:#F9AB00,color:#8A4700,stroke-width:1px;
+    classDef agent fill:#E6F4EA,stroke:#34A853,color:#137333,stroke-width:1px;
+    classDef service fill:#F3E8FD,stroke:#A142F4,color:#681DA8,stroke-width:1px;
+    classDef data fill:#E8EAED,stroke:#5F6368,color:#202124,stroke-width:1px;
+    classDef external fill:#FCE8E6,stroke:#EA4335,color:#A50E0E,stroke-width:1px;
+
+    subgraph Clients["Experience Layer"]
+        direction TB
+        Lovable["Lovable frontend<br/>chat, ranking, dashboard"]
+        Docs["Swagger / API clients<br/>REST testing and docs"]
+        AdkWeb["ADK Web<br/>local developer UI"]
+    end
+
+    subgraph GCP["Google Cloud Project"]
+        subgraph Delivery["Build + Deployment Path"]
+            direction TB
+            Repo["Repo source<br/>Dockerfile + cloudbuild.yaml"]
+            CloudBuild["Cloud Build"]
+            Registry["Artifact Registry"]
+            Repo --> CloudBuild --> Registry
+        end
+
+        subgraph CloudRun["Cloud Run service<br/>decision-twin-backend"]
+            direction TB
+            API["FastAPI + Uvicorn<br/>REST endpoints"]
+
+            subgraph ADK["Google ADK runtime<br/>root: decision_twin_orchestrator"]
+                direction LR
+                Root["decision_twin_orchestrator"]
+                Gateway["input_gateway_agent"]
+                Intake["intake_agent"]
+                Gate["readiness_gate_agent"]
+
+                subgraph Team["decision_analysis_team"]
+                    direction LR
+                    Scenario["scenario_agent"]
+                    JD["jd_adaptation_agent"]
+                    Score["deterministic_scoring_agent"]
+                    Source["sourcing_strategy_agent"]
+                    EvalSup["candidate_evaluation_supervisor_agent"]
+                    Eval["candidate_evaluation_agent"]
+                    Decide["decision_agent"]
+                end
+
+                Response["response_builder_agent"]
+                Root --> Gateway --> Intake --> Gate --> Scenario --> JD --> Score --> Source --> EvalSup --> Eval --> Decide --> Response
+            end
+
+            subgraph Services["Python services + adapters"]
+                direction TB
+                IntakeSvc["DecisionIntakeService"]
+                ScoreSvc["CandidateScoringService"]
+                SourceSvc["SourcingStrategyService"]
+                CatalogSvc["CandidateCatalogService"]
+                OpenRoleSvc["OpenRoleService"]
+                PersistSvc["Firestore persistence"]
+                Lite["LiteLLM"]
+            end
+        end
+
+        subgraph FirestoreZone["Firestore DB"]
+            direction TB
+            CatalogTable[(candidate_catalog)]
+            OpenRolesTable[(open_roles)]
+            RunsTable[(decision_runs)]
+            TraceTable[(artifacts + trace_events)]
+        end
+    end
+
+    subgraph Models["External model path"]
+        OpenRouter["OpenRouter"]
+        Model["Configured model"]
+    end
+
+    Lovable --> API
+    Docs --> API
+    AdkWeb -. local visualization .-> Root
+    Registry --> CloudRun
+    API --> Root
+
+    Intake --> IntakeSvc
+    Score --> ScoreSvc
+    Source --> SourceSvc
+    API --> CatalogSvc
+    API --> OpenRoleSvc
+    CatalogSvc --> CatalogTable
+    OpenRoleSvc --> OpenRolesTable
+    Response --> PersistSvc
+    PersistSvc --> RunsTable
+    PersistSvc --> TraceTable
+
+    Scenario -. LLM call .-> Lite
+    JD -. LLM call .-> Lite
+    Eval -. LLM call .-> Lite
+    Decide -. LLM call .-> Lite
+    Lite --> OpenRouter --> Model
+
+    class Lovable,Docs,AdkWeb client
+    class Repo,CloudBuild,Registry gcp
+    class API runtime
+    class Root,Gateway,Intake,Gate,Response,Scenario,JD,Score,Source,EvalSup,Eval,Decide agent
+    class IntakeSvc,ScoreSvc,SourceSvc,CatalogSvc,OpenRoleSvc,PersistSvc,Lite service
+    class CatalogTable,OpenRolesTable,RunsTable,TraceTable data
+    class OpenRouter,Model external

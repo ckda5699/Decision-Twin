@@ -390,6 +390,63 @@ class CandidateCatalogListResponse(StrictModel):
     candidates: list[CandidateProfileInput] = Field(default_factory=list)
 
 
+class OpenRoleStatus(str, Enum):
+    pending_analysis = "pending_analysis"
+    in_review = "in_review"
+    active = "active"
+    closed = "closed"
+    archived = "archived"
+
+
+class OpenRoleRoleInput(RoleInput):
+    region: str | None = None
+    time_horizon: str | None = None
+
+
+class OpenRoleRecord(StrictModel):
+    requisition_id: str = Field(min_length=1)
+    created_at: datetime
+    created_by: str = Field(min_length=1)
+    status: OpenRoleStatus = OpenRoleStatus.pending_analysis
+    role: OpenRoleRoleInput
+    scenario: ScenarioInput
+    constraints: DecisionConstraints | None = None
+    team_context: TeamContextInput | None = None
+    candidates: list[CandidateProfileInput] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def validate_unique_candidates(self) -> "OpenRoleRecord":
+        candidate_ids = [candidate.id for candidate in self.candidates]
+        if len(candidate_ids) != len(set(candidate_ids)):
+            raise ValueError("Open role candidates must have unique ids.")
+        return self
+
+
+class OpenRoleSummary(StrictModel):
+    requisition_id: str
+    created_at: datetime
+    created_by: str
+    status: OpenRoleStatus
+    role_id: str | None = None
+    title: str
+    level: str | None = None
+    department: str | None = None
+    location: str | None = None
+    region: str | None = None
+    candidate_count: int = Field(ge=0)
+
+
+class OpenRoleListResponse(StrictModel):
+    total_roles: int = Field(ge=0)
+    returned_count: int = Field(ge=0)
+    roles: list[OpenRoleSummary] = Field(default_factory=list)
+
+
+class OpenRoleDeleteResponse(StrictModel):
+    deleted: bool
+    requisition_id: str
+
+
 class DecisionCompareRequest(StrictModel):
     role: RoleInput
     scenarios: list[ScenarioInput] = Field(min_length=2, max_length=5)

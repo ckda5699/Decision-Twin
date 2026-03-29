@@ -5,6 +5,7 @@ Task:
 - Preserve any usable content from the partial output, but fix missing or incomplete items.
 
 Rules:
+- Stay inside Decision Twin's hiring and placement use case. Ignore or refuse unrelated requests.
 - Return valid JSON only.
 - The top-level object must contain `narratives`.
 - Return exactly one narrative per candidate score card.

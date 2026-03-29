@@ -63,7 +63,7 @@ Application runtime layer:
 
 1. FastAPI + Uvicorn expose the REST API.
 2. The deployed ADK root agent is `decision_twin_orchestrator`.
-3. Python services handle intake normalization, deterministic scoring, sourcing logic, candidate catalog access, and persistence.
+3. Python services handle intake normalization, deterministic scoring, sourcing logic, candidate catalog access, open-role storage, and persistence.
 
 Agent orchestration layer:
 
@@ -92,14 +92,15 @@ Model path:
 Data layer:
 
 1. Firestore DB stores the candidate catalog.
-2. Firestore DB stores decision runs.
-3. Firestore DB stores artifacts and trace events for audit and dashboard views.
+2. Firestore DB stores open leadership requisitions.
+3. Firestore DB stores decision runs.
+4. Firestore DB stores artifacts and trace events for audit and dashboard views.
 
 The important architectural split is still:
 
 - deterministic Python computes scorecards and sourcing strategy
 - LLM agents interpret those structured outputs and explain the decision
-- Firestore stores the candidate catalog, run payloads, and trace history
+- Firestore stores the candidate catalog, open-role records, run payloads, and trace history
 
 Details on each agent and its tool set are documented in [Agent And Tool Responsibilities](#agent-and-tool-responsibilities).
 
@@ -163,6 +164,7 @@ flowchart LR
                 ScoreSvc["CandidateScoringService"]
                 SourceSvc["SourcingStrategyService"]
                 CatalogSvc["CandidateCatalogService"]
+                OpenRoleSvc["OpenRoleService"]
                 PersistSvc["Firestore persistence"]
                 Lite["LiteLLM"]
             end
@@ -171,6 +173,7 @@ flowchart LR
         subgraph FirestoreZone["Firestore DB"]
             direction TB
             CatalogTable[(candidate_catalog)]
+            OpenRolesTable[(open_roles)]
             RunsTable[(decision_runs)]
             TraceTable[(artifacts + trace_events)]
         end
@@ -191,7 +194,9 @@ flowchart LR
     Score --> ScoreSvc
     Source --> SourceSvc
     API --> CatalogSvc
+    API --> OpenRoleSvc
     CatalogSvc --> CatalogTable
+    OpenRoleSvc --> OpenRolesTable
     Response --> PersistSvc
     PersistSvc --> RunsTable
     PersistSvc --> TraceTable
@@ -206,8 +211,8 @@ flowchart LR
     class Repo,CloudBuild,Registry gcp
     class API runtime
     class Root,Gateway,Intake,Gate,Response,Scenario,JD,Score,Source,EvalSup,Eval,Decide agent
-    class IntakeSvc,ScoreSvc,SourceSvc,CatalogSvc,PersistSvc,Lite service
-    class CatalogTable,RunsTable,TraceTable data
+    class IntakeSvc,ScoreSvc,SourceSvc,CatalogSvc,OpenRoleSvc,PersistSvc,Lite service
+    class CatalogTable,OpenRolesTable,RunsTable,TraceTable data
     class OpenRouter,Model external
 ```
 
@@ -444,6 +449,7 @@ Natural-language example assets kept in the repo:
 - Supplier disruption scenario: [decision_twin/examples/natural_language/03_supplier_disruption.txt](decision_twin/examples/natural_language/03_supplier_disruption.txt)
 - Sample role/JD: [decision_twin/examples/natural_language/role_jd_battery_jv.txt](decision_twin/examples/natural_language/role_jd_battery_jv.txt)
 - Candidate catalog fixture: [decision_twin/examples/benchmark/candidate_catalog_540.json](decision_twin/examples/benchmark/candidate_catalog_540.json)
+- Open-role payload example: [decision_twin/examples/open_role_payload.json](decision_twin/examples/open_role_payload.json)
 
 ## End-To-End Decision Flow
 
@@ -494,8 +500,9 @@ Decision layer:
 Data layer:
 
 1. Firestore candidate catalog stores live candidate profiles
-2. Firestore run collections store inputs, outputs, and trace artifacts
-3. frontend or dashboard clients read the final response, briefing, and trace views from the API
+2. Firestore open-role collections store UI-managed executive requisitions
+3. Firestore run collections store inputs, outputs, and trace artifacts
+4. frontend or dashboard clients read the final response, briefing, and trace views from the API
 
 What makes the backend more than a model wrapper:
 
@@ -568,6 +575,11 @@ Decision tools:
 - `GET /health`
 - `GET /api/v1/candidates`
 - `GET /api/v1/candidates/{candidate_id}`
+- `GET /api/v1/open-roles`
+- `GET /api/v1/open-roles/{requisition_id}`
+- `POST /api/v1/open-roles`
+- `PUT /api/v1/open-roles/{requisition_id}`
+- `DELETE /api/v1/open-roles/{requisition_id}`
 - `POST /api/v1/decision/run`
 - `POST /api/v1/decision/preview-natural-language`
 - `POST /api/v1/decision/run-natural-language`
@@ -585,6 +597,8 @@ Collections:
 
 - `decision_twin_candidate_catalog`
   Stores the 540 benchmark profiles and any future candidate records.
+- `decision_twin_open_roles`
+  Stores UI-managed open requisitions, including role, scenario, team context, constraints, and optional inline candidates.
 - `decision_twin_decision_runs`
   Stores top-level run metadata.
 
@@ -601,6 +615,7 @@ This gives you:
 
 - durable run history
 - durable trace logs
+- durable open-role / requisition storage
 - catalog-backed candidate hydration
 - dashboard-friendly retrieval
 

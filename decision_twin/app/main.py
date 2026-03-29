@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from decision_twin.app.api.routes.candidates import router as candidates_router
 from decision_twin.app.api.routes.decision import router as decision_router
 from decision_twin.app.api.routes.health import router as health_router
+from decision_twin.app.api.routes.open_roles import router as open_roles_router
 from decision_twin.app.core.config import get_settings
 from decision_twin.app.core.errors import AppError
 from decision_twin.app.core.logging import configure_logging
@@ -42,4 +43,5 @@ async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
 
 app.include_router(health_router)
 app.include_router(candidates_router)
+app.include_router(open_roles_router)
 app.include_router(decision_router)

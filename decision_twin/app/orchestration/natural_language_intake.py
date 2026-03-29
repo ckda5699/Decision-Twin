@@ -8,6 +8,7 @@ from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 from decision_twin.app.agents.instructions import (
+    STATE_INTAKE_DRAFT,
     STATE_INTAKE_DEFAULTS_APPLIED,
     STATE_INTAKE_MISSING_FIELDS,
     STATE_INTAKE_READY,
@@ -28,6 +29,7 @@ class NaturalLanguageIntakeResult:
     missing_information: list[str]
     defaults_applied: list[str]
     request_preview: DecisionRunRequest | None
+    draft_snapshot: dict[str, Any] | None = None
 
 
 class AdkNaturalLanguageIntakeRunner:
@@ -124,6 +126,11 @@ class AdkNaturalLanguageIntakeRunner:
             missing_information=missing_information,
             defaults_applied=defaults_applied,
             request_preview=request_preview,
+            draft_snapshot=(
+                state.get(STATE_INTAKE_DRAFT)
+                if isinstance(state.get(STATE_INTAKE_DRAFT), dict)
+                else None
+            ),
         )
 
     def _latest_assistant_message(self, events: list[Any]) -> str:
