@@ -22,11 +22,18 @@ STATE_ADAPTED_ROLE = "adapted_role"
 STATE_SCORE_CARDS = "candidate_score_cards"
 STATE_SOURCING_STRATEGY = "sourcing_strategy"
 STATE_CANDIDATE_NARRATIVES = "candidate_narratives"
+STATE_CANDIDATE_NARRATIVES_PARTIAL = "candidate_narratives_partial"
 STATE_CANDIDATE_EVAL_RETRY_COUNT = "candidate_evaluation_retry_count"
 STATE_CANDIDATE_EVAL_RETRY_TRIGGERED = "candidate_evaluation_retry_triggered"
 STATE_CANDIDATE_EVAL_EXPECTED_COUNT = "candidate_evaluation_expected_count"
 STATE_CANDIDATE_EVAL_OBSERVED_COUNT = "candidate_evaluation_observed_count"
+STATE_CANDIDATE_EVAL_REPAIR_TRIGGERED = "candidate_evaluation_repair_triggered"
+STATE_CANDIDATE_EVAL_FALLBACK_USED = "candidate_evaluation_fallback_used"
 STATE_DECISION_NARRATIVE = "decision_narrative"
+STATE_DECISION_NARRATIVE_PARTIAL = "decision_narrative_partial"
+STATE_DECISION_RETRY_COUNT = "decision_retry_count"
+STATE_DECISION_REPAIR_TRIGGERED = "decision_repair_triggered"
+STATE_DECISION_FALLBACK_USED = "decision_fallback_used"
 
 
 def _state_value(context: ReadonlyContext, key: str, default: Any) -> Any:
@@ -102,6 +109,52 @@ def build_decision_instruction(context: ReadonlyContext) -> str:
         [
             load_prompt("decision_agent.md"),
             "Tooling requirement: call the ranked-pack tool, the sourcing-strategy tool, and at least one trade-off or constraint tool before finalizing the JSON decision output.",
+            "Scenario analysis:",
+            to_pretty_json(_state_value(context, STATE_SCENARIO_ANALYSIS, {})),
+            "Adapted role:",
+            to_pretty_json(_state_value(context, STATE_ADAPTED_ROLE, {})),
+            "Merged candidate evaluations (already ranked by fit_score descending):",
+            to_pretty_json(merged_evaluations),
+            "Sourcing strategy analysis:",
+            to_pretty_json(_state_value(context, STATE_SOURCING_STRATEGY, {})),
+            "Decision constraints:",
+            to_pretty_json(_state_value(context, STATE_CONSTRAINTS, {})),
+            "Current team context:",
+            to_pretty_json(_state_value(context, STATE_TEAM_CONTEXT, {})),
+        ]
+    )
+
+
+def build_candidate_evaluation_repair_instruction(context: ReadonlyContext) -> str:
+    return "\n\n".join(
+        [
+            load_prompt("candidate_evaluation_repair_agent.md"),
+            "Expected narrative count:",
+            to_pretty_json(_state_value(context, STATE_CANDIDATE_EVAL_EXPECTED_COUNT, 0)),
+            "Partial candidate narrative output to repair:",
+            to_pretty_json(_state_value(context, STATE_CANDIDATE_NARRATIVES_PARTIAL, {})),
+            "Adapted role:",
+            to_pretty_json(_state_value(context, STATE_ADAPTED_ROLE, {})),
+            "Candidates:",
+            to_pretty_json(_state_value(context, STATE_CANDIDATES, [])),
+            "Deterministic score cards:",
+            to_pretty_json(_state_value(context, STATE_SCORE_CARDS, [])),
+        ]
+    )
+
+
+def build_decision_repair_instruction(context: ReadonlyContext) -> str:
+    merged_evaluations = _merge_for_decision_prompt(
+        score_cards=_state_value(context, STATE_SCORE_CARDS, []),
+        narratives=_candidate_narratives(
+            _state_value(context, STATE_CANDIDATE_NARRATIVES, {})
+        ),
+    )
+    return "\n\n".join(
+        [
+            load_prompt("decision_repair_agent.md"),
+            "Partial decision output to repair:",
+            to_pretty_json(_state_value(context, STATE_DECISION_NARRATIVE_PARTIAL, {})),
             "Scenario analysis:",
             to_pretty_json(_state_value(context, STATE_SCENARIO_ANALYSIS, {})),
             "Adapted role:",

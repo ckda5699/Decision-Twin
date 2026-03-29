@@ -16,36 +16,22 @@ from decision_twin.app.agents.candidate_evaluation_agent import (
 )
 from decision_twin.app.agents.instructions import (
     STATE_CANDIDATE_EVAL_OBSERVED_COUNT,
+    STATE_CANDIDATE_EVAL_FALLBACK_USED,
+    STATE_CANDIDATE_EVAL_REPAIR_TRIGGERED,
     STATE_CANDIDATE_EVAL_RETRY_COUNT,
     STATE_CANDIDATE_EVAL_RETRY_TRIGGERED,
     STATE_CANDIDATE_NARRATIVES,
     STATE_SCORE_CARDS,
 )
+from decision_twin.app.services.scoring import CandidateScoringService
 
 
 class FakeCandidateNarrativeAgent(BaseAgent):
-    """Returns an empty batch on first attempt and a complete batch on retry."""
+    """Returns an empty batch."""
 
     @override
     async def _run_async_impl(self, ctx: InvocationContext):
-        attempt = int(ctx.session.state.get("fake_candidate_eval_attempt", 0)) + 1
-        ctx.session.state["fake_candidate_eval_attempt"] = attempt
-        payload = (
-            {"narratives": []}
-            if attempt == 1
-            else {
-                "narratives": [
-                    {
-                        "candidate_id": "cand-001",
-                        "strengths": ["Strong operational credibility"],
-                        "risks_or_gaps": ["Needs deeper digital calibration"],
-                        "evidence_summary": "Evidence supports stable turnaround execution.",
-                        "speed_vs_quality_tradeoff": "Balanced near-term speed and execution depth.",
-                        "decision_note": "Keep on the final shortlist.",
-                    }
-                ]
-            }
-        )
+        payload = {"narratives": []}
         yield Event(
             invocation_id=ctx.invocation_id,
             author=self.name,
@@ -58,16 +44,50 @@ class FakeCandidateNarrativeAgent(BaseAgent):
         )
 
 
-def test_retryable_candidate_evaluation_agent_retries_once() -> None:
+class FakeCandidateRepairAgent(BaseAgent):
+    """Returns a complete repaired batch."""
+
+    @override
+    async def _run_async_impl(self, ctx: InvocationContext):
+        payload = {
+            "narratives": [
+                {
+                    "candidate_id": "cand-001",
+                    "strengths": ["Strong operational credibility"],
+                    "risks_or_gaps": ["Needs deeper digital calibration"],
+                    "evidence_summary": "Evidence supports stable turnaround execution.",
+                    "speed_vs_quality_tradeoff": "Balanced near-term speed and execution depth.",
+                    "decision_note": "Keep on the final shortlist.",
+                }
+            ]
+        }
+        yield Event(
+            invocation_id=ctx.invocation_id,
+            author=self.name,
+            branch=ctx.branch,
+            content=types.Content(
+                role="model",
+                parts=[types.Part(text=str(payload))],
+            ),
+            actions=EventActions(state_delta={STATE_CANDIDATE_NARRATIVES: payload}),
+        )
+
+
+def test_retryable_candidate_evaluation_agent_repairs_before_fallback() -> None:
     async def _run() -> None:
         session_service = InMemorySessionService()
         root_agent = RetryableCandidateEvaluationAgent(
             name="candidate_evaluation_supervisor_agent",
-            description="Retries candidate narrative generation when output is incomplete.",
+            description="Repairs candidate narrative generation when output is incomplete.",
             delegate_agent=FakeCandidateNarrativeAgent(
                 name="candidate_evaluation_agent",
                 description="Fake candidate evaluator for retry testing.",
             ),
+            repair_agent=FakeCandidateRepairAgent(
+                name="candidate_evaluation_repair_agent",
+                description="Fake candidate evaluator repair pass.",
+            ),
+            scoring_service=CandidateScoringService(),
         )
         runner = Runner(
             app_name="decision-twin-test",
@@ -84,6 +104,19 @@ def test_retryable_candidate_evaluation_agent_retries_once() -> None:
                     {
                         "candidate_id": "cand-001",
                         "candidate_name": "Anna Keller",
+                        "source": "internal",
+                        "fit_score": 72.5,
+                        "score_breakdown": {
+                            "role_alignment": 74.0,
+                            "leadership_relevance": 80.0,
+                            "domain_relevance": 68.0,
+                            "scenario_readiness": 77.0,
+                            "execution_speed": 82.0,
+                            "continuity_value": 88.0,
+                            "evidence_quality": 70.0,
+                        },
+                        "speed_quality_balance": "balanced",
+                        "evidence_signals": ["internal context familiarity"],
                     }
                 ]
             },
@@ -104,6 +137,8 @@ def test_retryable_candidate_evaluation_agent_retries_once() -> None:
         assert session is not None
         assert len(session.state[STATE_CANDIDATE_NARRATIVES]["narratives"]) == 1
         assert session.state[STATE_CANDIDATE_EVAL_RETRY_TRIGGERED] is True
+        assert session.state[STATE_CANDIDATE_EVAL_REPAIR_TRIGGERED] is True
+        assert session.state[STATE_CANDIDATE_EVAL_FALLBACK_USED] is False
         assert session.state[STATE_CANDIDATE_EVAL_RETRY_COUNT] == 1
         assert session.state[STATE_CANDIDATE_EVAL_OBSERVED_COUNT] == 1
 

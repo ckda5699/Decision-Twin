@@ -7,6 +7,7 @@ from decision_twin.app.orchestration.natural_language_intake import (
 )
 from decision_twin.app.schemas.decision import (
     DecisionRunResponse,
+    DecisionRunRequest,
     NaturalLanguageDecisionRequest,
     NaturalLanguageDecisionResponse,
 )
@@ -50,7 +51,12 @@ class NaturalLanguageDecisionService:
         if preview.request_preview is None:
             raise ValueError("A runnable request preview was not available.")
 
+        return await self.run_from_preview(preview.request_preview)
+
+    async def run_from_preview(
+        self, request_preview: DecisionRunRequest
+    ) -> DecisionRunResponse:
         return await self._decision_service.run_decision(
             run_id=str(uuid4()),
-            request=preview.request_preview,
+            request=request_preview,
         )

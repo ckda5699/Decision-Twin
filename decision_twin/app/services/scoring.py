@@ -12,15 +12,21 @@ from decision_twin.app.schemas.decision import (
     AdaptedCompetencyWeight,
     AdaptedRoleOutput,
     CandidateEvaluationNarrative,
+    CandidateEvaluationNarrativeBatch,
     CandidateEvaluationOutput,
     CandidateProfileInput,
     CandidateScoreBreakdown,
+    DecisionNarrativeOutput,
     DecisionConstraints,
+    DecisionRunRequest,
+    DecisionTradeoffItem,
     DeterministicCandidateScoreCard,
     RankedCandidate,
+    RankingRationaleItem,
     ScenarioAnalysisOutput,
     SpeedQualityBalance,
     SpeedQualityTradeoff,
+    SourcingStrategyOutput,
 )
 
 def _clamp(value: float, minimum: float = 0.0, maximum: float = 100.0) -> float:
@@ -217,6 +223,31 @@ class CandidateScoringService:
 
         return evaluations
 
+    def build_fallback_candidate_narratives(
+        self, *, score_cards: list[DeterministicCandidateScoreCard]
+    ) -> CandidateEvaluationNarrativeBatch:
+        narratives: list[CandidateEvaluationNarrative] = []
+        for card in score_cards:
+            risks = self._fallback_risks(card)
+            narratives.append(
+                CandidateEvaluationNarrative(
+                    candidate_id=card.candidate_id,
+                    strengths=card.evidence_signals[:3] or ["Structured evidence present in profile."],
+                    risks_or_gaps=risks,
+                    evidence_summary=(
+                        f"Deterministic evidence points to {', '.join(card.evidence_signals[:3])} "
+                        f"for {card.candidate_name}."
+                        if card.evidence_signals
+                        else f"Deterministic scoring supports {card.candidate_name} as a valid comparison point."
+                    ),
+                    speed_vs_quality_tradeoff=self._default_tradeoff_summary(
+                        card.speed_quality_balance
+                    ),
+                    decision_note=self._fallback_decision_note(card),
+                )
+            )
+        return CandidateEvaluationNarrativeBatch(narratives=narratives)
+
     def build_ranking(
         self,
         *,
@@ -238,6 +269,70 @@ class CandidateScoringService:
                 )
             )
         return ranking
+
+    def build_fallback_decision_narrative(
+        self,
+        *,
+        request: DecisionRunRequest,
+        evaluations: list[CandidateEvaluationOutput],
+        ranking: list[RankedCandidate],
+        sourcing_strategy: SourcingStrategyOutput,
+        shortlist_size: int,
+    ) -> DecisionNarrativeOutput:
+        if not ranking:
+            raise ValueError("Fallback decision narrative requires at least one ranked candidate.")
+
+        shortlist = ranking[: max(1, min(shortlist_size, len(ranking)))]
+        recommended = shortlist[0]
+        shortlist_names = ", ".join(item.candidate_name for item in shortlist)
+        top_evaluation = next(
+            (item for item in evaluations if item.candidate_id == recommended.candidate_id),
+            None,
+        )
+        top_source = top_evaluation.source.value if top_evaluation else "candidate"
+        continuity_score = (
+            top_evaluation.score_breakdown.continuity_value if top_evaluation else 0.0
+        )
+        speed_score = top_evaluation.score_breakdown.execution_speed if top_evaluation else 0.0
+
+        tradeoffs = self._fallback_decision_tradeoffs(
+            evaluations=evaluations,
+            shortlist=shortlist,
+            sourcing_strategy=sourcing_strategy,
+        )
+        ranking_rationale = [
+            RankingRationaleItem(
+                candidate_id=item.candidate_id,
+                rationale=self._fallback_ranking_rationale(
+                    next(
+                        (evaluation for evaluation in evaluations if evaluation.candidate_id == item.candidate_id),
+                        None,
+                    ),
+                    fit_score=item.fit_score,
+                ),
+            )
+            for item in ranking
+        ]
+
+        return DecisionNarrativeOutput(
+            recommended_candidate_id=recommended.candidate_id,
+            shortlist_candidate_ids=[item.candidate_id for item in shortlist],
+            shortlist_summary=(
+                f"The shortlist keeps {shortlist_names} because they provide the strongest "
+                f"combined coverage on fit, continuity, and execution speed for {request.role.title}."
+            ),
+            tradeoffs=tradeoffs,
+            ranking_rationale=ranking_rationale,
+            final_recommendation=(
+                f"Select {recommended.candidate_name} as the recommended candidate for "
+                f"{request.role.title}, aligned with the current {sourcing_strategy.recommendation_label.lower()} posture."
+            ),
+            explanation_summary=(
+                f"{recommended.candidate_name} is recommended because this {top_source} profile "
+                f"best balances execution speed ({speed_score:.1f}), continuity ({continuity_score:.1f}), "
+                f"and overall fit for the current scenario."
+            ),
+        )
 
     def normalize_adapted_role(
         self,
@@ -448,3 +543,98 @@ class CandidateScoringService:
         if balance == SpeedQualityBalance.quality_leaning:
             return "This profile favors durable fit and evidence depth over immediate speed."
         return "This profile is relatively balanced between near-term speed and longer-term fit."
+
+    def _fallback_risks(
+        self, card: DeterministicCandidateScoreCard
+    ) -> list[str]:
+        risks: list[str] = []
+        if card.score_breakdown.role_alignment < 60:
+            risks.append("Role-specific alignment still needs deeper interview validation.")
+        if card.score_breakdown.continuity_value < 60:
+            risks.append("Continuity risk is higher because onboarding or context transfer may take longer.")
+        if card.score_breakdown.execution_speed < 60:
+            risks.append("Mobilization may be slower than the scenario currently demands.")
+        if card.score_breakdown.evidence_quality < 55:
+            risks.append("Profile evidence is thinner than ideal for a confident final call.")
+        return risks[:2] or ["Needs final interview calibration on role-specific depth."]
+
+    def _fallback_decision_note(
+        self, card: DeterministicCandidateScoreCard
+    ) -> str:
+        if card.fit_score >= 70:
+            return "Advance this profile confidently into the final sponsor discussion."
+        if card.fit_score >= 55:
+            return "Keep this profile on the shortlist as a credible finalist."
+        return "Use this profile as a comparison point or hedge candidate in shortlist discussions."
+
+    def _fallback_decision_tradeoffs(
+        self,
+        *,
+        evaluations: list[CandidateEvaluationOutput],
+        shortlist: list[RankedCandidate],
+        sourcing_strategy: SourcingStrategyOutput,
+    ) -> list[DecisionTradeoffItem]:
+        top = shortlist[0]
+        top_eval = next(
+            (item for item in evaluations if item.candidate_id == top.candidate_id),
+            None,
+        )
+        second = shortlist[1] if len(shortlist) > 1 else None
+        second_eval = (
+            next((item for item in evaluations if item.candidate_id == second.candidate_id), None)
+            if second
+            else None
+        )
+
+        tradeoffs: list[DecisionTradeoffItem] = [
+            DecisionTradeoffItem(
+                title="Speed vs Right-Hire Quality",
+                summary=(
+                    f"{top.candidate_name} leads on execution speed and immediate deployability, "
+                    f"while the final decision still needs to balance that against longer-horizon role depth."
+                ),
+            )
+        ]
+        if top_eval and second_eval:
+            tradeoffs.append(
+                DecisionTradeoffItem(
+                    title="Continuity vs Transformation",
+                    summary=(
+                        f"{top.candidate_name} offers stronger continuity and lower transition risk, "
+                        f"whereas {second.candidate_name} provides a different transformation angle but with more ramp-up risk."
+                    ),
+                )
+            )
+        else:
+            tradeoffs.append(
+                DecisionTradeoffItem(
+                    title="Sourcing Depth vs Speed",
+                    summary=(
+                        f"The recommended {sourcing_strategy.recommendation_label.lower()} path improves speed and control, "
+                        f"but may narrow the range of external perspectives available to the shortlist."
+                    ),
+                )
+            )
+        tradeoffs.append(
+            DecisionTradeoffItem(
+                title="Local Fit vs Regional Complexity",
+                summary=(
+                    f"The shortlist favors candidates who can operate quickly in the current context, "
+                    f"while still needing enough breadth to manage cross-regional complexity."
+                ),
+            )
+        )
+        return tradeoffs
+
+    def _fallback_ranking_rationale(
+        self,
+        evaluation: CandidateEvaluationOutput | None,
+        *,
+        fit_score: float,
+    ) -> str:
+        if evaluation is None:
+            return f"Ranked on deterministic fit score of {fit_score:.1f}."
+        return (
+            f"Fit score {fit_score:.1f} driven by {evaluation.evidence_summary.lower()} "
+            f"and {evaluation.source.value} sourcing context."
+        )

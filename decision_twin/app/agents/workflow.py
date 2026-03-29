@@ -10,7 +10,9 @@ from decision_twin.app.agents.instructions import (
     build_intake_instruction,
     STATE_SCENARIO_ANALYSIS,
     build_candidate_evaluation_instruction,
+    build_candidate_evaluation_repair_instruction,
     build_decision_instruction,
+    build_decision_repair_instruction,
     build_jd_adaptation_instruction,
     build_scenario_instruction,
 )
@@ -27,6 +29,9 @@ from decision_twin.app.schemas.decision import (
 )
 from decision_twin.app.agents.candidate_evaluation_agent import (
     RetryableCandidateEvaluationAgent,
+)
+from decision_twin.app.agents.decision_narrative_agent import (
+    RepairableDecisionNarrativeAgent,
 )
 from decision_twin.app.services.scoring import CandidateScoringService
 from decision_twin.app.services.sourcing import SourcingStrategyService
@@ -141,16 +146,33 @@ class DecisionTwinWorkflowFactory:
             include_contents="none",
             generate_content_config=generation_config,
         )
+        candidate_evaluation_repair_agent = LlmAgent(
+            name="candidate_evaluation_repair_agent",
+            description="Repairs partial or invalid candidate narrative batches.",
+            model=model,
+            instruction=build_candidate_evaluation_repair_instruction,
+            tools=[
+                get_candidate_score_cards,
+                get_candidate_evidence_bundle,
+                compare_candidate_tradeoffs,
+            ],
+            output_schema=CandidateEvaluationNarrativeBatch,
+            output_key=STATE_CANDIDATE_NARRATIVES,
+            include_contents="none",
+            generate_content_config=generation_config,
+        )
         candidate_evaluation_agent = RetryableCandidateEvaluationAgent(
             name="candidate_evaluation_supervisor_agent",
             description=(
-                "Runs candidate narrative generation and retries once when the "
-                "output covers fewer candidates than expected."
+                "Runs candidate narrative generation, repairs partial outputs, and "
+                "falls back deterministically when coverage is still incomplete."
             ),
             delegate_agent=candidate_evaluation_llm_agent,
+            repair_agent=candidate_evaluation_repair_agent,
+            scoring_service=self._scoring_service,
         )
 
-        decision_agent = LlmAgent(
+        decision_llm_agent = LlmAgent(
             name="decision_agent",
             description="Explains the final shortlist, ranking logic, and trade-offs.",
             model=model,
@@ -165,6 +187,33 @@ class DecisionTwinWorkflowFactory:
             output_key=STATE_DECISION_NARRATIVE,
             include_contents="none",
             generate_content_config=generation_config,
+        )
+        decision_repair_agent = LlmAgent(
+            name="decision_repair_agent",
+            description="Repairs partial or invalid final decision outputs.",
+            model=model,
+            instruction=build_decision_repair_instruction,
+            tools=[
+                get_ranked_candidate_pack,
+                build_tradeoff_matrix,
+                check_constraint_alignment,
+                get_sourcing_strategy_snapshot,
+            ],
+            output_schema=DecisionNarrativeOutput,
+            output_key=STATE_DECISION_NARRATIVE,
+            include_contents="none",
+            generate_content_config=generation_config,
+        )
+        decision_agent = RepairableDecisionNarrativeAgent(
+            name="decision_supervisor_agent",
+            description=(
+                "Runs the final decision narrative stage, repairs partial outputs, "
+                "and falls back deterministically when needed."
+            ),
+            delegate_agent=decision_llm_agent,
+            repair_agent=decision_repair_agent,
+            scoring_service=self._scoring_service,
+            default_shortlist_size=self._settings.default_shortlist_size,
         )
 
         analysis_team = SequentialAgent(

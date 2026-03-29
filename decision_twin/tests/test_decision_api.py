@@ -171,9 +171,14 @@ class FakeWorkflowRunner(DecisionWorkflowRunner):
 
 
 class FakeNaturalLanguageDecisionService:
+    def __init__(self) -> None:
+        self.preview_calls = 0
+        self.run_from_preview_calls = 0
+
     async def preview_from_message(
         self, _request
     ) -> NaturalLanguageDecisionResponse:
+        self.preview_calls += 1
         preview = DecisionRunRequest.model_validate(_sample_payload())
         return NaturalLanguageDecisionResponse(
             ready_to_run=True,
@@ -184,8 +189,8 @@ class FakeNaturalLanguageDecisionService:
             result=None,
         )
 
-    async def run_from_message(self, _request) -> DecisionRunResponse:
-        preview = DecisionRunRequest.model_validate(_sample_payload())
+    async def run_from_preview(self, preview: DecisionRunRequest) -> DecisionRunResponse:
+        self.run_from_preview_calls += 1
         result = await FakeWorkflowRunner().execute(run_id="nl-run-001", request=preview)
         return result.response
 
@@ -317,9 +322,8 @@ def test_candidate_catalog_endpoints_and_catalog_backed_run() -> None:
 
 
 def test_natural_language_preview_endpoint_returns_preview() -> None:
-    app.dependency_overrides[get_natural_language_decision_service] = (
-        lambda: FakeNaturalLanguageDecisionService()
-    )
+    fake_service = FakeNaturalLanguageDecisionService()
+    app.dependency_overrides[get_natural_language_decision_service] = lambda: fake_service
     client = TestClient(app)
 
     response = client.post(
@@ -338,14 +342,15 @@ def test_natural_language_preview_endpoint_returns_preview() -> None:
     assert body["ready_to_run"] is True
     assert body["request_preview"]["role"]["title"] == "VP Manufacturing"
     assert body["result"] is None
+    assert fake_service.preview_calls == 1
+    assert fake_service.run_from_preview_calls == 0
 
     app.dependency_overrides.clear()
 
 
 def test_natural_language_run_endpoint_returns_full_decision_response() -> None:
-    app.dependency_overrides[get_natural_language_decision_service] = (
-        lambda: FakeNaturalLanguageDecisionService()
-    )
+    fake_service = FakeNaturalLanguageDecisionService()
+    app.dependency_overrides[get_natural_language_decision_service] = lambda: fake_service
     client = TestClient(app)
 
     response = client.post(
@@ -363,5 +368,7 @@ def test_natural_language_run_endpoint_returns_full_decision_response() -> None:
     body = response.json()
     assert body["run_id"] == "nl-run-001"
     assert body["ranking"][0]["candidate_id"] == "cand-001"
+    assert fake_service.preview_calls == 1
+    assert fake_service.run_from_preview_calls == 1
 
     app.dependency_overrides.clear()

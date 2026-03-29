@@ -20,7 +20,11 @@ from decision_twin.app.services.natural_language import NaturalLanguageDecisionS
 
 
 class FakeIntakeRunner:
+    def __init__(self) -> None:
+        self.build_request_calls = 0
+
     async def build_request(self, *, message: str) -> NaturalLanguageIntakeResult:
+        self.build_request_calls += 1
         request = DecisionRunRequest.model_validate(
             {
                 "role": {
@@ -104,8 +108,9 @@ class FakeDecisionService:
 
 
 def test_natural_language_service_preview_and_run_are_split() -> None:
+    intake_runner = FakeIntakeRunner()
     service = NaturalLanguageDecisionService(
-        intake_runner=FakeIntakeRunner(),
+        intake_runner=intake_runner,
         decision_service=FakeDecisionService(),
     )
 
@@ -123,6 +128,7 @@ def test_natural_language_service_preview_and_run_are_split() -> None:
     assert preview.assistant_message == (
         "I have enough context and built a runnable request preview."
     )
+    assert intake_runner.build_request_calls == 1
 
     result = asyncio.run(
         service.run_from_message(
@@ -135,3 +141,4 @@ def test_natural_language_service_preview_and_run_are_split() -> None:
 
     assert result.run_id
     assert result.final_recommendation == "Recommend Anna Keller."
+    assert intake_runner.build_request_calls == 2

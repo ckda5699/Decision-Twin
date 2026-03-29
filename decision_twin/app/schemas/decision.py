@@ -201,12 +201,12 @@ class DeterministicCandidateScoreCard(StrictModel):
 
 
 class CandidateEvaluationNarrative(StrictModel):
-    candidate_id: str
+    candidate_id: str = Field(min_length=1)
     strengths: list[str] = Field(default_factory=list)
     risks_or_gaps: list[str] = Field(default_factory=list)
-    evidence_summary: str
-    speed_vs_quality_tradeoff: str
-    decision_note: str
+    evidence_summary: str = Field(min_length=1)
+    speed_vs_quality_tradeoff: str = Field(min_length=1)
+    decision_note: str = Field(min_length=1)
 
 
 class CandidateEvaluationNarrativeBatch(StrictModel):
@@ -282,23 +282,36 @@ class SourcingStrategyOutput(StrictModel):
 
 
 class DecisionTradeoffItem(StrictModel):
-    title: str
-    summary: str
+    title: str = Field(min_length=1)
+    summary: str = Field(min_length=1)
 
 
 class RankingRationaleItem(StrictModel):
-    candidate_id: str
-    rationale: str
+    candidate_id: str = Field(min_length=1)
+    rationale: str = Field(min_length=1)
 
 
 class DecisionNarrativeOutput(StrictModel):
-    recommended_candidate_id: str
-    shortlist_candidate_ids: list[str] = Field(default_factory=list)
-    shortlist_summary: str
+    recommended_candidate_id: str = Field(min_length=1)
+    shortlist_candidate_ids: list[str] = Field(default_factory=list, min_length=1)
+    shortlist_summary: str = Field(min_length=1)
     tradeoffs: list[DecisionTradeoffItem] = Field(default_factory=list)
     ranking_rationale: list[RankingRationaleItem] = Field(default_factory=list)
-    final_recommendation: str
-    explanation_summary: str
+    final_recommendation: str = Field(min_length=1)
+    explanation_summary: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_semantic_completeness(self) -> "DecisionNarrativeOutput":
+        shortlist = [candidate_id for candidate_id in self.shortlist_candidate_ids if candidate_id]
+        if not shortlist:
+            raise ValueError("Decision narrative must contain at least one shortlist candidate.")
+        if self.recommended_candidate_id not in shortlist:
+            raise ValueError("Recommended candidate must be included in shortlist_candidate_ids.")
+        if not self.ranking_rationale:
+            raise ValueError("Decision narrative must include ranking_rationale entries.")
+        if not self.tradeoffs:
+            raise ValueError("Decision narrative must include at least one tradeoff.")
+        return self
 
 
 class RankedCandidate(StrictModel):

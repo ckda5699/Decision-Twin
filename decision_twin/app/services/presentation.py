@@ -122,10 +122,12 @@ class DecisionPresentationService:
                 f"expected={payload.get('_expected_candidate_count')}",
                 f"actual={payload.get('_actual_narrative_count')}",
                 f"retry_count={payload.get('_retry_count')}",
+                f"resolution={payload.get('_resolution')}",
             ]
         if stage == "decision":
             return [
                 f"recommended_candidate={payload.get('recommended_candidate_id')}",
                 f"shortlist_size={len(payload.get('shortlist_candidate_ids', [])) if isinstance(payload.get('shortlist_candidate_ids'), list) else 0}",
+                f"resolution={payload.get('_resolution')}",
             ]
         return [f"status={payload.get('_stage_health', 'unknown')}"]

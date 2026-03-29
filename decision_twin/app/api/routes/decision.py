@@ -76,7 +76,7 @@ async def run_decision_from_natural_language(
                 ),
             },
         )
-    return await natural_language_service.run_from_message(request)
+    return await natural_language_service.run_from_preview(preview.request_preview)
 
 
 @router.get("/runs", response_model=DecisionRunListResponse)

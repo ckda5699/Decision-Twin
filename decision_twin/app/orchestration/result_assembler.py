@@ -6,11 +6,16 @@ from typing import Any, Mapping, Sequence
 from decision_twin.app.agents.instructions import (
     STATE_ADAPTED_ROLE,
     STATE_CANDIDATE_EVAL_EXPECTED_COUNT,
+    STATE_CANDIDATE_EVAL_FALLBACK_USED,
     STATE_CANDIDATE_EVAL_OBSERVED_COUNT,
+    STATE_CANDIDATE_EVAL_REPAIR_TRIGGERED,
     STATE_CANDIDATE_EVAL_RETRY_COUNT,
     STATE_CANDIDATE_EVAL_RETRY_TRIGGERED,
     STATE_CANDIDATE_NARRATIVES,
     STATE_DECISION_NARRATIVE,
+    STATE_DECISION_FALLBACK_USED,
+    STATE_DECISION_REPAIR_TRIGGERED,
+    STATE_DECISION_RETRY_COUNT,
     STATE_SCENARIO_ANALYSIS,
     STATE_SCORE_CARDS,
     STATE_SOURCING_STRATEGY,
@@ -19,6 +24,7 @@ from decision_twin.app.core.config import Settings
 from decision_twin.app.core.errors import WorkflowExecutionError
 from decision_twin.app.schemas.decision import (
     AdaptedRoleOutput,
+    CandidateEvaluationNarrative,
     CandidateEvaluationNarrativeBatch,
     DecisionNarrativeOutput,
     DecisionRunRequest,
@@ -70,11 +76,12 @@ class DecisionResultAssembler:
         started_at: datetime | None = None,
         completed_at: datetime | None = None,
     ) -> DecisionRunResponse:
+        working_state = dict(session_state)
         try:
             scenario_analysis = ScenarioAnalysisOutput.model_validate(
-                session_state[STATE_SCENARIO_ANALYSIS]
+                working_state[STATE_SCENARIO_ANALYSIS]
             )
-            adapted_role_raw = AdaptedRoleOutput.model_validate(session_state[STATE_ADAPTED_ROLE])
+            adapted_role_raw = AdaptedRoleOutput.model_validate(working_state[STATE_ADAPTED_ROLE])
             adapted_role = self._scoring_service.normalize_adapted_role(
                 adapted_role=adapted_role_raw,
                 role_summary=request.role.base_role_summary,
@@ -84,12 +91,17 @@ class DecisionResultAssembler:
                     + list(request.role.base_competency_weights.keys())
                 ),
             )
+            working_state[STATE_SCENARIO_ANALYSIS] = scenario_analysis.model_dump(mode="json")
+            working_state[STATE_ADAPTED_ROLE] = adapted_role.model_dump(mode="json")
             score_cards = self._scoring_service.build_score_cards(
                 candidates=request.candidates,
                 adapted_role=adapted_role,
                 scenario_analysis=scenario_analysis,
                 constraints=request.constraints,
             )
+            working_state[STATE_SCORE_CARDS] = [
+                item.model_dump(mode="json") for item in score_cards
+            ]
             computed_sourcing_strategy = self._sourcing_service.recommend(
                 candidates=request.candidates,
                 score_cards=score_cards,
@@ -98,25 +110,41 @@ class DecisionResultAssembler:
                 team_context=request.team_context,
             )
             sourcing_strategy = SourcingStrategyOutput.model_validate(
-                session_state.get(
+                working_state.get(
                     STATE_SOURCING_STRATEGY,
                     computed_sourcing_strategy.model_dump(mode="json"),
                 )
             )
-            candidate_narratives = CandidateEvaluationNarrativeBatch.model_validate(
-                session_state[STATE_CANDIDATE_NARRATIVES]
-            ).narratives
-            decision_narrative = DecisionNarrativeOutput.model_validate(
-                session_state[STATE_DECISION_NARRATIVE]
-            )
+            working_state[STATE_SOURCING_STRATEGY] = sourcing_strategy.model_dump(mode="json")
         except Exception as exc:
             raise WorkflowExecutionError(
                 f"Workflow output could not be validated: {exc}"
             ) from exc
 
+        candidate_narratives = self._resolved_candidate_narratives(
+            session_state=working_state,
+            score_cards=score_cards,
+        )
         evaluations = self._scoring_service.merge_candidate_evaluations(
             score_cards=score_cards,
             narratives=candidate_narratives,
+        )
+        shortlist_size = (
+            request.constraints.shortlist_size
+            if request.constraints
+            else self._settings.default_shortlist_size
+        )
+        provisional_ranking = self._scoring_service.build_ranking(
+            evaluations=evaluations,
+            ranking_rationales={},
+        )
+        decision_narrative = self._resolved_decision_narrative(
+            session_state=working_state,
+            request=request,
+            evaluations=evaluations,
+            ranking=provisional_ranking,
+            sourcing_strategy=sourcing_strategy,
+            shortlist_size=shortlist_size,
         )
         rationale_map = {
             item.candidate_id: item.rationale for item in decision_narrative.ranking_rationale
@@ -125,17 +153,16 @@ class DecisionResultAssembler:
             evaluations=evaluations,
             ranking_rationales=rationale_map,
         )
-        shortlist_size = (
-            request.constraints.shortlist_size
-            if request.constraints
-            else self._settings.default_shortlist_size
+        shortlisted_candidate_ids = (
+            decision_narrative.shortlist_candidate_ids
+            if decision_narrative.shortlist_candidate_ids
+            else [item.candidate_id for item in ranking[:shortlist_size]]
         )
-        shortlisted_candidate_ids = [item.candidate_id for item in ranking[:shortlist_size]]
 
         run_started_at = started_at or self._infer_started_at(session_events)
         run_completed_at = completed_at or self._infer_completed_at(session_events)
         trace_events = self.build_trace_events(
-            session_state=session_state,
+            session_state=working_state,
             session_events=session_events,
         )
         trace_metadata = TraceMetadata(
@@ -193,6 +220,8 @@ class DecisionResultAssembler:
         narrative_count = len(candidate_narratives)
         retry_count = int(session_state.get(STATE_CANDIDATE_EVAL_RETRY_COUNT, 0) or 0)
         retry_triggered = bool(session_state.get(STATE_CANDIDATE_EVAL_RETRY_TRIGGERED, False))
+        repair_triggered = bool(session_state.get(STATE_CANDIDATE_EVAL_REPAIR_TRIGGERED, False))
+        fallback_used = bool(session_state.get(STATE_CANDIDATE_EVAL_FALLBACK_USED, False))
         observed_count = int(
             session_state.get(STATE_CANDIDATE_EVAL_OBSERVED_COUNT, narrative_count)
             or narrative_count
@@ -201,6 +230,11 @@ class DecisionResultAssembler:
             session_state.get(STATE_CANDIDATE_EVAL_EXPECTED_COUNT, expected_candidate_count)
             or expected_candidate_count
         )
+        decision_retry_count = int(session_state.get(STATE_DECISION_RETRY_COUNT, 0) or 0)
+        decision_repair_triggered = bool(
+            session_state.get(STATE_DECISION_REPAIR_TRIGGERED, False)
+        )
+        decision_fallback_used = bool(session_state.get(STATE_DECISION_FALLBACK_USED, False))
 
         scenario_payload["_stage_health"] = (
             "healthy" if scenario_payload.get("signals") else "degraded"
@@ -225,6 +259,11 @@ class DecisionResultAssembler:
         candidate_payload["_observed_narrative_count"] = observed_count
         candidate_payload["_retry_count"] = retry_count
         candidate_payload["_rerun_triggered"] = retry_triggered
+        candidate_payload["_repair_triggered"] = repair_triggered
+        candidate_payload["_fallback_used"] = fallback_used
+        candidate_payload["_resolution"] = (
+            "fallback" if fallback_used else "repair" if repair_triggered else "llm"
+        )
         candidate_payload["_stage_health"] = (
             "healthy"
             if expected_from_state > 0 and narrative_count == expected_from_state
@@ -235,9 +274,23 @@ class DecisionResultAssembler:
                 "Narrative generation was partial or empty. Final evaluations were "
                 "backfilled from deterministic scoring defaults."
             )
+        decision_payload["_retry_count"] = decision_retry_count
+        decision_payload["_repair_triggered"] = decision_repair_triggered
+        decision_payload["_fallback_used"] = decision_fallback_used
+        decision_payload["_resolution"] = (
+            "fallback"
+            if decision_fallback_used
+            else "repair"
+            if decision_repair_triggered
+            else "llm"
+        )
         decision_payload["_stage_health"] = (
             "healthy" if decision_payload.get("recommended_candidate_id") else "degraded"
         )
+        if decision_fallback_used:
+            decision_payload["_health_note"] = (
+                "Decision contract was recovered with a deterministic fallback narrative."
+            )
 
         return [
             TraceEvent(
@@ -277,6 +330,63 @@ class DecisionResultAssembler:
                 payload=decision_payload,
             ),
         ]
+
+    def _resolved_candidate_narratives(
+        self,
+        *,
+        session_state: dict[str, Any],
+        score_cards: list[Any],
+    ) -> list[CandidateEvaluationNarrative]:
+        expected_ids = [item.candidate_id for item in score_cards]
+        raw_payload = session_state.get(STATE_CANDIDATE_NARRATIVES, {"narratives": []})
+        try:
+            batch = CandidateEvaluationNarrativeBatch.model_validate(raw_payload)
+            candidate_ids = [item.candidate_id for item in batch.narratives]
+            if (
+                len(candidate_ids) == len(expected_ids)
+                and len(candidate_ids) == len(set(candidate_ids))
+                and set(candidate_ids) == set(expected_ids)
+            ):
+                return batch.narratives
+        except Exception:
+            pass
+
+        fallback = self._scoring_service.build_fallback_candidate_narratives(
+            score_cards=score_cards
+        )
+        session_state[STATE_CANDIDATE_NARRATIVES] = fallback.model_dump(mode="json")
+        session_state[STATE_CANDIDATE_EVAL_REPAIR_TRIGGERED] = bool(
+            session_state.get(STATE_CANDIDATE_EVAL_REPAIR_TRIGGERED, False)
+        )
+        session_state[STATE_CANDIDATE_EVAL_FALLBACK_USED] = True
+        session_state[STATE_CANDIDATE_EVAL_OBSERVED_COUNT] = len(fallback.narratives)
+        session_state[STATE_CANDIDATE_EVAL_EXPECTED_COUNT] = len(expected_ids)
+        return fallback.narratives
+
+    def _resolved_decision_narrative(
+        self,
+        *,
+        session_state: dict[str, Any],
+        request: DecisionRunRequest,
+        evaluations: list[Any],
+        ranking: list[Any],
+        sourcing_strategy: SourcingStrategyOutput,
+        shortlist_size: int,
+    ) -> DecisionNarrativeOutput:
+        raw_payload = session_state.get(STATE_DECISION_NARRATIVE, {})
+        try:
+            return DecisionNarrativeOutput.model_validate(raw_payload)
+        except Exception:
+            fallback = self._scoring_service.build_fallback_decision_narrative(
+                request=request,
+                evaluations=evaluations,
+                ranking=ranking,
+                sourcing_strategy=sourcing_strategy,
+                shortlist_size=shortlist_size,
+            )
+            session_state[STATE_DECISION_NARRATIVE] = fallback.model_dump(mode="json")
+            session_state[STATE_DECISION_FALLBACK_USED] = True
+            return fallback
 
     def _stage_timestamps(self, session_events: Sequence[Any]) -> dict[str, datetime]:
         timestamps: dict[str, datetime] = {}
